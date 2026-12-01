@@ -166,8 +166,13 @@ const Cart = () => {
           })
         });
 
+        const publicKeyId = orderData?.keyId;
+        if (typeof publicKeyId !== "string" || !publicKeyId.startsWith("rzp_live_")) {
+          throw new Error("Live payment configuration is unavailable. Please contact support.");
+        }
+
         const options = {
-          key: import.meta.env.VITE_RAZORPAY_KEY_ID, // Public Key ID must match the backend order credentials
+          key: publicKeyId, // Supplied by backend from the same credentials used to create this order
           amount: Math.round(amountInRupees * 100), // Razorpay expects paise here
           currency: "INR",
           name: "Praisomart",
