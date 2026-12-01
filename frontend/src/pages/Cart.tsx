@@ -167,7 +167,7 @@ const Cart = () => {
         });
 
         const options = {
-          key: import.meta.env.VITE_RAZORPAY_KEY_ID, // Live key provided
+          key: "rzp_live_SkSGovDRFxRBQt", // Public Razorpay Live Key ID; secret remains backend-only
           amount: Math.round(amountInRupees * 100), // Razorpay expects paise here
           currency: "INR",
           name: "Praisomart",
