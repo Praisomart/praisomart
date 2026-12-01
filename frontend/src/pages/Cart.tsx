@@ -156,14 +156,10 @@ const Cart = () => {
         navigate("/profile"); // Redirect to profile to see order history
       } else {
         // 🔹 Online Payment via Razorpay
-        // Fetch the public Key ID from the backend; the Secret never reaches the browser.
-        const paymentConfig = await apiFetch("/payment/config");
-        const publicKeyId = paymentConfig?.keyId;
-        if (typeof publicKeyId !== "string" || !publicKeyId.startsWith("rzp_live_")) {
-          throw new Error("Live payment configuration is unavailable. Please contact support.");
-        }
+        // Public Razorpay Live Key ID. The Key Secret remains backend-only.
+        const publicKeyId = "rzp_live_U6pMrePcebZRve";
 
-        // Create the Razorpay order using the same backend-configured live credentials.
+        // Create the Razorpay order on the backend.
         const orderData = await apiFetch("/payment/create-order", {
           method: "POST",
           body: JSON.stringify({
@@ -174,7 +170,7 @@ const Cart = () => {
         });
 
         const options = {
-          key: publicKeyId, // Supplied by backend from the same credentials used to create this order
+          key: publicKeyId,
           amount: Math.round(amountInRupees * 100), // Razorpay expects paise here
           currency: "INR",
           name: "Praisomart",
