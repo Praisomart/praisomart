@@ -51,10 +51,16 @@ const Footer = () => {
           >
             <h4 className="font-display text-lg font-semibold mb-5">Quick Links</h4>
             <ul className="space-y-3">
-              {["Home", "Sarees", "Leggings", "Tops", "New Arrivals"].map((link) => (
-                <li key={link}>
-                  <Link to="/" className="group flex items-center gap-1 text-sm text-primary-foreground/60 hover:text-gold transition-colors">
-                    {link}
+              {[
+                { name: "Home", href: "/" },
+                { name: "Sarees", href: "/category/1" },
+                { name: "Leggings", href: "/category/2" },
+                { name: "Tops", href: "/category/3" },
+                { name: "New Arrivals", href: "/products" },
+              ].map((link) => (
+                <li key={link.name}>
+                  <Link to={link.href} className="group flex items-center gap-1 text-sm text-primary-foreground/60 hover:text-gold transition-colors">
+                    {link.name}
                     <ArrowUpRight size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                   </Link>
                 </li>
