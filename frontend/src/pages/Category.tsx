@@ -22,7 +22,7 @@ const Category = () => {
     name: p.name,
     price: p.price,
     originalPrice: p.discountPrice || p.price * 1.3,
-    image: p.mainImage ? resolveImageUrl(p.mainImage) : categorySarees,
+    image: (p.image || p.mainImage) ? resolveImageUrl(p.image || p.mainImage) : categorySarees,
     rating: p.rating || 4.5,
     tag: p.tag || (p.id % 2 === 0 ? "New" : "Bestseller"),
     defaultVariantId: p.defaultVariantId,
