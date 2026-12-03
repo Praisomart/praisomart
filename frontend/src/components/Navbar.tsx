@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Search, Heart, ShoppingBag, User, Menu, X, ChevronDown, Sparkles, LogOut } from "lucide-react";
 import { useCategories } from "@/hooks/use-categories";
@@ -18,6 +18,7 @@ const navLinks = [
 const Navbar = () => {
   const { data: dbCategories } = useCategories();
   const navigate = useNavigate();
+  const location = useLocation();
   
   const categories = dbCategories?.map((c: any) => ({
     name: c.name,
@@ -211,7 +212,7 @@ const Navbar = () => {
               type="button"
               aria-label="Search products"
               title="Search products"
-              onClick={() => navigate("/products?focusSearch=1")}
+              onClick={() => navigate(location.pathname === "/admin" ? "/admin?focusInventorySearch=1" : "/products?focusSearch=1")}
               className="hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-secondary/60 text-foreground hover:text-primary hover:bg-secondary transition-all duration-300"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
