@@ -5,6 +5,7 @@ import categorySarees from "@/assets/category-sarees.jpg";
 import categoryLeggings from "@/assets/category-leggings.jpg";
 import categoryTops from "@/assets/category-tops.jpg";
 import { useCategories } from "@/hooks/use-categories";
+import { resolveImageUrl } from "@/lib/image-url";
 
 
 const containerVariants = {
@@ -23,14 +24,16 @@ const CategoriesSection = () => {
   const categories = dbCategories?.map((c: any) => {
     const name = (c.name || "").toLowerCase();
     // An image selected in Admin is authoritative; presets are only fallbacks.
-    const image = c.imageUrl || (
-      name.includes("legging") ? categoryLeggings :
-      name.includes("top") ? categoryTops :
-      name.includes("saree") ? categorySarees :
-      name.includes("fabric") ? "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80" :
-      name.includes("blouse") ? "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&q=80" :
-      categorySarees
-    );
+    const image = c.imageUrl
+      ? resolveImageUrl(c.imageUrl)
+      : (
+          name.includes("legging") ? categoryLeggings :
+          name.includes("top") ? categoryTops :
+          name.includes("saree") ? categorySarees :
+          name.includes("fabric") ? "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80" :
+          name.includes("blouse") ? "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&q=80" :
+          categorySarees
+        );
 
     return {
       name: c.name,
