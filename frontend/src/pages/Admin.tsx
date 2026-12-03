@@ -17,6 +17,41 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/contexts/AuthContext";
 
+const colorMap: Record<string, string> = {
+  orange: "#D35400",
+  maroon: "#7B1113",
+  green: "#2D5A27",
+  grey: "#4A4A4A",
+  yellow: "#B8860B",
+  brown: "#5D4037",
+  blue: "#1B2631",
+};
+
+const ColorPicker = ({ value, onChange }: { value: string; onChange: (val: string) => void }) => (
+  <div className="flex flex-wrap gap-2 items-center">
+    {Object.keys(colorMap).map(colorName => (
+      <button
+        key={colorName}
+        type="button"
+        onClick={() => onChange(colorName)}
+        className={`w-6 h-6 rounded-full border-2 transition-all hover:scale-110 ${value.toLowerCase() === colorName ? "border-primary ring-2 ring-primary/20 scale-110" : "border-transparent"}`}
+        style={{ backgroundColor: colorMap[colorName] }}
+        title={colorName}
+        aria-label={`Select ${colorName}`}
+      />
+    ))}
+    <input
+      type="text"
+      autoComplete="off"
+      placeholder="Custom colour"
+      aria-label="Custom colour name"
+      className="w-28 px-2 py-1 text-xs rounded border bg-background"
+      value={value}
+      onChange={e => onChange(e.target.value)}
+    />
+  </div>
+);
+
 const ImageInputSelector = ({
   value,
   onChange,
@@ -498,8 +533,8 @@ const Admin = () => {
           body: JSON.stringify({
           ...productData,
           images: [
-            { imageUrl: productData.coverImage, isPrimary: true, color: productData.variants[0]?.color },
-            ...productData.galleryImages.map(img => ({ imageUrl: img.url, isPrimary: false, color: img.color }))
+            { imageUrl: productData.coverImage, isPrimary: true, color: productData.variants[0]?.color, displayOrder: 0 },
+            ...productData.galleryImages.map((img, index) => ({ imageUrl: img.url, isPrimary: false, color: img.color, displayOrder: index + 1 }))
           ]
         }),
         });
@@ -640,37 +675,6 @@ const Admin = () => {
       });
     }
   };
-
-  const colorMap: Record<string, string> = {
-    "orange": "#D35400",
-    "maroon": "#7B1113",
-    "green": "#2D5A27",
-    "grey": "#4A4A4A",
-    "yellow": "#B8860B",
-    "brown": "#5D4037",
-    "blue": "#1B2631",
-  };
-
-  const ColorPicker = ({ value, onChange }: { value: string, onChange: (val: string) => void }) => (
-    <div className="flex flex-wrap gap-2 items-center">
-      {Object.keys(colorMap).map(colorName => (
-        <button
-          key={colorName}
-          type="button"
-          onClick={() => onChange(colorName)}
-          className={`w-6 h-6 rounded-full border-2 transition-all hover:scale-110 ${value.toLowerCase() === colorName ? 'border-primary ring-2 ring-primary/20 scale-110' : 'border-transparent'}`}
-          style={{ backgroundColor: colorMap[colorName] }}
-          title={colorName}
-        />
-      ))}
-      <input 
-        placeholder="Custom"
-        className="w-24 px-2 py-1 text-[10px] rounded border bg-background"
-        value={value}
-        onChange={e => onChange(e.target.value)}
-      />
-    </div>
-  );
 
   const filteredProducts = productsData?.content?.filter((p: any) => 
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -855,9 +859,14 @@ const Admin = () => {
               {activeTab === "add-product" && (
                 <div>
                   <div className="flex items-center justify-between mb-8">
-                    <h3 className="text-3xl font-display font-bold">
-                      {editingProduct ? "Refine Product" : "New Collection Item"}
-                    </h3>
+                    <div>
+                      <h3 className="text-3xl font-display font-bold">
+                        {editingProduct ? "Refine Product" : "New Collection Item"}
+                      </h3>
+                      {editingProduct?.id && (
+                        <p className="mt-2 text-sm font-semibold text-primary">Product ID: {editingProduct.id}</p>
+                      )}
+                    </div>
                     {editingProduct && (
                       <button 
                         onClick={() => { setEditingProduct(null); setActiveTab("manage-products"); }}
