@@ -144,7 +144,7 @@ const ImageInputSelector = ({
           />
           {value && (
             <div className="mt-2 relative h-20 w-36 rounded-xl overflow-hidden border bg-secondary/20 shadow-inner group">
-              <img src={value} alt="Preview" className="w-full h-full object-cover" />
+              <img src={resolveImageUrl(value)} alt="Preview" className="w-full h-full object-cover" />
             </div>
           )}
         </div>
@@ -169,7 +169,7 @@ const ImageInputSelector = ({
             ) : value ? (
               <div className="flex items-center gap-4 px-4 w-full justify-center">
                 <div className="h-12 w-20 rounded-lg overflow-hidden border bg-secondary/10 shrink-0 shadow-sm">
-                  <img src={value} alt="Uploaded" className="w-full h-full object-cover" />
+                  <img src={resolveImageUrl(value)} alt="Uploaded" className="w-full h-full object-cover" />
                 </div>
                 <div className="text-left">
                   <p className="text-xs font-bold text-emerald-600">Successfully Uploaded!</p>
