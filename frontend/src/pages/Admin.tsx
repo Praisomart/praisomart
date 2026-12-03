@@ -1,6 +1,7 @@
 import { API_BASE_URL, apiFetch } from "@/lib/api";
 import { resolveImageUrl } from "@/lib/image-url";
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   LayoutDashboard, PackagePlus, List, LogOut, ChevronRight, Sparkles, 
@@ -201,6 +202,8 @@ const Admin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const inventorySearchRef = useRef<HTMLInputElement>(null);
   const { data: productsData, refetch: refetchProducts } = useProducts();
   const { data: categoriesData, refetch: refetchCategories } = useCategories();
   
@@ -267,6 +270,19 @@ const Admin = () => {
     expiryDate: "",
     active: true
   });
+
+  useEffect(() => {
+    if (searchParams.get("focusInventorySearch") !== "1") return;
+    if (activeTab !== "manage-products") {
+      setActiveTab("manage-products");
+      return;
+    }
+    inventorySearchRef.current?.focus();
+    inventorySearchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("focusInventorySearch");
+    setSearchParams(nextParams, { replace: true });
+  }, [activeTab, searchParams, setSearchParams]);
 
   useEffect(() => {
     if (activeTab === "dashboard") {
@@ -1206,7 +1222,8 @@ const Admin = () => {
                     <h3 className="text-3xl font-display font-bold">Product Inventory</h3>
                     <div className="relative w-72">
                       <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                      <input 
+                      <input
+                        ref={inventorySearchRef}
                         placeholder="Search by name or ID..."
                         className="w-full pl-12 pr-4 py-3 rounded-2xl border bg-secondary/10 focus:bg-background transition-all outline-none"
                         value={searchQuery}
