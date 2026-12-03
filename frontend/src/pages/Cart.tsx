@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { apiFetch } from "@/lib/api";
+import { resolveImageUrl } from "@/lib/image-url";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -266,9 +267,10 @@ const Cart = () => {
                   >
                     <div className="w-24 h-32 md:w-32 md:h-40 bg-secondary/20 rounded-2xl overflow-hidden shrink-0 border">
                       <img 
-                        src={item.productImage || "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80"} 
+                        src={resolveImageUrl(item.imageUrl || item.productImage) || "/placeholder.svg"} 
                         alt={item.productName} 
                         className="w-full h-full object-cover"
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/placeholder.svg"; }}
                       />
                     </div>
                     
