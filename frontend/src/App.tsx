@@ -18,6 +18,8 @@ import AllProducts from "./pages/AllProducts.tsx";
 import VerifyOtp from "./pages/VerifyOtp.tsx";
 import Profile from "./pages/Profile.tsx";
 import ReturnPolicy from "./pages/ReturnPolicy.tsx";
+import FAQ from "./pages/FAQ.tsx";
+import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 
 const queryClient = new QueryClient();
@@ -41,6 +43,8 @@ const App = () => (
             <Route path="/signup" element={<SignUp />} />
             <Route path="/verify-otp" element={<VerifyOtp />} />
             <Route path="/return-policy" element={<ReturnPolicy />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route 
               path="/profile" 
               element={
