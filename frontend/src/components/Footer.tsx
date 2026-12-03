@@ -53,9 +53,9 @@ const Footer = () => {
             <ul className="space-y-3">
               {[
                 { name: "Home", href: "/" },
-                { name: "Sarees", href: "/category/1" },
-                { name: "Leggings", href: "/category/2" },
-                { name: "Tops", href: "/category/3" },
+                { name: "Sarees", href: "/products?category=Sarees" },
+                { name: "Leggings", href: "/products?category=Leggings" },
+                { name: "Tops", href: "/products?category=Tops" },
                 { name: "New Arrivals", href: "/products" },
               ].map((link) => (
                 <li key={link.name}>
