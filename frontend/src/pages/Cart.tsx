@@ -290,6 +290,7 @@ const Cart = () => {
                         <p className="text-sm text-muted-foreground mb-4">
                           Size/Variant: {item.size || item.attribute || 'Standard'}
                         </p>
+                        <p className="text-xs text-muted-foreground mb-2">Product ID: {item.productId}</p>
                       </div>
                       
                       <div className="flex justify-between items-center">
