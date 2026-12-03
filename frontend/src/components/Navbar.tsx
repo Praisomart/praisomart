@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Search, Heart, ShoppingBag, User, Menu, X, ChevronDown, Sparkles, LogOut } from "lucide-react";
 import { useCategories } from "@/hooks/use-categories";
@@ -17,6 +17,7 @@ const navLinks = [
 
 const Navbar = () => {
   const { data: dbCategories } = useCategories();
+  const navigate = useNavigate();
   
   const categories = dbCategories?.map((c: any) => ({
     name: c.name,
@@ -79,20 +80,12 @@ const Navbar = () => {
           {/* LEFT — Logo */}
           <Link to="/" className="flex items-center gap-3 group shrink-0">
             <motion.div
-              className="relative w-11 h-11 rounded-full border-2 border-gold flex items-center justify-center bg-primary overflow-hidden"
-              whileHover={{ scale: 1.1, rotate: 10 }}
-              whileTap={{ scale: 0.95 }}
+              className="relative w-12 h-12 rounded-full overflow-hidden border border-primary/20 bg-white shrink-0"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.96 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
-              <motion.div
-                className="absolute inset-0 rounded-full"
-                style={{ background: "var(--gradient-gold)" }}
-                initial={{ opacity: 0 }}
-                whileHover={{ opacity: 0.3 }}
-              />
-              <span className="text-primary-foreground font-display text-base font-bold leading-none z-10">
-                PM
-              </span>
+              <img src="/images/praisomart-logo.webp" alt="Praisomart logo" className="h-full w-full object-contain" />
             </motion.div>
             <div className="flex flex-col">
               <motion.span
@@ -215,6 +208,10 @@ const Navbar = () => {
           {/* RIGHT — Actions */}
           <div className="flex items-center gap-3 shrink-0">
             <motion.button
+              type="button"
+              aria-label="Search products"
+              title="Search products"
+              onClick={() => navigate("/products?focusSearch=1")}
               className="hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-secondary/60 text-foreground hover:text-primary hover:bg-secondary transition-all duration-300"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
