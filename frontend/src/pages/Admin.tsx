@@ -50,6 +50,7 @@ const ColorPicker = ({ value, onChange }: { value: string; onChange: (val: strin
       value={value}
       onChange={e => onChange(e.target.value)}
     />
+    <span className="w-full text-[10px] text-muted-foreground">Type a colour name or hex code (e.g. Wine or #7B1E3A).</span>
   </div>
 );
 
