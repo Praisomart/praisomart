@@ -167,14 +167,18 @@ public class ProductServiceAdmin {
             return dto;
         }).toList());
 
-        response.setImages(product.getImages().stream().map(i -> {
-            ProductImageDTO dto = new ProductImageDTO();
-            dto.setImageUrl(i.getImageUrl());
-            dto.setIsPrimary(i.getPrimary());
-            dto.setDisplayOrder(i.getDisplayOrder());
-            dto.setColor(i.getColor());
-            return dto;
-        }).toList());
+        response.setImages(product.getImages().stream()
+                .sorted(java.util.Comparator
+                        .comparingInt((ProductImage i) -> i.getDisplayOrder() == null ? 0 : i.getDisplayOrder())
+                        .thenComparing(i -> i.getId() == null ? 0L : i.getId()))
+                .map(i -> {
+                    ProductImageDTO dto = new ProductImageDTO();
+                    dto.setImageUrl(i.getImageUrl());
+                    dto.setIsPrimary(i.getPrimary());
+                    dto.setDisplayOrder(i.getDisplayOrder());
+                    dto.setColor(i.getColor());
+                    return dto;
+                }).toList());
 
         return response;
     }
@@ -253,6 +257,7 @@ public class ProductServiceAdmin {
                     ProductImage img = existingImagesMap.get(url);
                     img.setColor(i.getColor() != null ? i.getColor().trim() : null);
                     img.setPrimary(i.getIsPrimary() != null && i.getIsPrimary());
+                    img.setDisplayOrder(i.getDisplayOrder() != null ? i.getDisplayOrder() : 0);
                     if (Boolean.TRUE.equals(i.getIsPrimary())) hasPrimary = true;
                     newImages.add(img);
                 } else {
@@ -260,6 +265,7 @@ public class ProductServiceAdmin {
                     image.setImageUrl(url);
                     image.setColor(i.getColor() != null ? i.getColor().trim() : null);
                     image.setPrimary(i.getIsPrimary() != null && i.getIsPrimary());
+                    image.setDisplayOrder(i.getDisplayOrder() != null ? i.getDisplayOrder() : 0);
                     image.setProduct(product);
                     if (Boolean.TRUE.equals(i.getIsPrimary())) hasPrimary = true;
                     newImages.add(image);
