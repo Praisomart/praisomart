@@ -1,104 +1,95 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { Mail, Phone, MessageCircle, Send } from "lucide-react";
 import { motion } from "framer-motion";
 
+const SUPPORT_EMAIL = "praisomart@gmail.com";
+const SUPPORT_PHONE = "+91 95669 87450";
+const WHATSAPP_URL = "https://wa.me/919566987450";
+
 const Contact = () => {
+  const handleEmailSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const name = String(form.get("name") || "").trim();
+    const senderEmail = String(form.get("email") || "").trim();
+    const message = String(form.get("message") || "").trim();
+    if (!name || !senderEmail || !message) return;
+
+    const subject = encodeURIComponent("Praisomart website enquiry");
+    const body = encodeURIComponent(
+      "Name: " + name + "\nEmail: " + senderEmail + "\n\nMessage:\n" + message
+    );
+    // This opens the customer's configured email application; it does not send mail from the website.
+    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
-      <div className="flex-1 container mx-auto py-24 px-4">
+      <main className="flex-1 container mx-auto py-20 px-4">
         <div className="max-w-5xl mx-auto">
-          <motion.div 
-            className="text-center mb-16"
+          <motion.div
+            className="text-center mb-12"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
             <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">Contact Us</h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Have questions about our products, your order, or just want to say hello? 
-              We'd love to hear from you.
+              Questions about a product, delivery or an order? Contact Praisomart directly.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-12">
-            <motion.div 
-              className="space-y-8"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-            >
-              <div className="bg-card p-8 rounded-3xl border shadow-sm">
-                <h2 className="text-2xl font-display font-semibold mb-6">Get In Touch</h2>
-                
-                <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <MapPin className="text-primary" size={20} />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">Our Store</h3>
-                      <p className="text-muted-foreground text-sm">123 Fashion Street, Silk Nagar<br/>Chennai, Tamil Nadu 600001</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <Phone className="text-primary" size={20} />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">Phone</h3>
-                      <p className="text-muted-foreground text-sm">+91 98765 43210<br/>Mon - Sat: 10:00 AM - 8:00 PM</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <Mail className="text-primary" size={20} />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">Email</h3>
-                      <p className="text-muted-foreground text-sm">support@praisomart.com<br/>info@praisomart.com</p>
-                    </div>
-                  </div>
+          <div className="grid md:grid-cols-2 gap-8">
+            <section className="bg-card p-8 rounded-3xl border shadow-sm space-y-7">
+              <h2 className="text-2xl font-display font-semibold">Get In Touch</h2>
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <Phone className="text-primary" size={20} />
+                </div>
+                <div>
+                  <h3 className="font-semibold mb-1">Phone / WhatsApp</h3>
+                  <a href="tel:+919566987450" className="text-sm text-primary hover:underline">{SUPPORT_PHONE}</a>
+                  <p className="text-xs text-muted-foreground mt-1">Call or message us on WhatsApp.</p>
                 </div>
               </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <form className="bg-card p-8 rounded-3xl border shadow-sm space-y-6" onSubmit={(e) => e.preventDefault()}>
-                <h2 className="text-2xl font-display font-semibold mb-6">Send a Message</h2>
-                
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Your Name</label>
-                    <input type="text" className="w-full px-4 py-3 rounded-xl border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="John Doe" />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Email Address</label>
-                    <input type="email" className="w-full px-4 py-3 rounded-xl border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="john@example.com" />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Message</label>
-                    <textarea className="w-full px-4 py-3 rounded-xl border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[120px]" placeholder="How can we help you?"></textarea>
-                  </div>
-                  
-                  <button type="submit" className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors">
-                    <Send size={18} />
-                    Send Message
-                  </button>
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <Mail className="text-primary" size={20} />
                 </div>
-              </form>
-            </motion.div>
+                <div>
+                  <h3 className="font-semibold mb-1">Email</h3>
+                  <a href={`mailto:${SUPPORT_EMAIL}`} className="text-sm text-primary hover:underline">{SUPPORT_EMAIL}</a>
+                  <p className="text-xs text-muted-foreground mt-1">For order, product and privacy enquiries.</p>
+                </div>
+              </div>
+              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-5 py-3 font-semibold text-white hover:opacity-90">
+                <MessageCircle size={18}/> Chat on WhatsApp
+              </a>
+            </section>
+
+            <form onSubmit={handleEmailSubmit} className="bg-card p-8 rounded-3xl border shadow-sm space-y-5">
+              <h2 className="text-2xl font-display font-semibold">Send an Email</h2>
+              <p className="text-sm text-muted-foreground">Complete the form and your email application will open with the message addressed to Praisomart.</p>
+              <div>
+                <label htmlFor="contact-name" className="block text-sm font-medium mb-2">Your Name</label>
+                <input id="contact-name" name="name" required maxLength={100} className="w-full px-4 py-3 rounded-xl border bg-background" placeholder="Your name" />
+              </div>
+              <div>
+                <label htmlFor="contact-email" className="block text-sm font-medium mb-2">Email Address</label>
+                <input id="contact-email" name="email" type="email" required maxLength={254} className="w-full px-4 py-3 rounded-xl border bg-background" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label htmlFor="contact-message" className="block text-sm font-medium mb-2">Message</label>
+                <textarea id="contact-message" name="message" required maxLength={4000} className="w-full px-4 py-3 rounded-xl border bg-background min-h-[140px]" placeholder="How can we help?" />
+              </div>
+              <button type="submit" className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors">
+                <Send size={18}/> Open Email
+              </button>
+            </form>
           </div>
         </div>
-      </div>
+      </main>
       <Footer />
     </div>
   );
