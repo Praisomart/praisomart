@@ -70,16 +70,39 @@ public class CartService {
             String imageUrl = null;
 
             Set<ProductImage> images = product.getImages();
+            String variantColor = variant.getColor();
 
             if (images != null && !images.isEmpty()) {
-
-                for (ProductImage img : images) {
-                    if (img.getPrimary() != null && img.getPrimary()) {
-                        imageUrl = img.getImageUrl();
-                        break;
+                // Prefer a photo assigned to the selected colour variant.
+                if (variantColor != null && !variantColor.isBlank()) {
+                    for (ProductImage img : images) {
+                        if (img.getColor() != null
+                                && img.getColor().trim().equalsIgnoreCase(variantColor.trim())
+                                && Boolean.TRUE.equals(img.getPrimary())) {
+                            imageUrl = img.getImageUrl();
+                            break;
+                        }
+                    }
+                    if (imageUrl == null) {
+                        for (ProductImage img : images) {
+                            if (img.getColor() != null
+                                    && img.getColor().trim().equalsIgnoreCase(variantColor.trim())) {
+                                imageUrl = img.getImageUrl();
+                                break;
+                            }
+                        }
                     }
                 }
 
+                // Fall back to the product's primary photo, then any available photo.
+                if (imageUrl == null) {
+                    for (ProductImage img : images) {
+                        if (Boolean.TRUE.equals(img.getPrimary())) {
+                            imageUrl = img.getImageUrl();
+                            break;
+                        }
+                    }
+                }
                 if (imageUrl == null) {
                     for (ProductImage img : images) {
                         imageUrl = img.getImageUrl();
