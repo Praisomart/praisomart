@@ -8,7 +8,7 @@ import { useWishlist } from "@/hooks/use-wishlist";
 import { Heart, ShoppingBag, Star, Truck, ShieldCheck, ArrowLeft, Eye, Camera, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useReviews } from "@/hooks/use-reviews";
 import { useSuggestions } from "@/hooks/use-suggestions";
@@ -28,6 +28,7 @@ const ProductDetail = () => {
   
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [newRating, setNewRating] = useState(5);
   const [newComment, setNewComment] = useState("");
   const [reviewPhoto, setReviewPhoto] = useState<string | null>(null);
@@ -64,13 +65,16 @@ const ProductDetail = () => {
     }
   };
 
-  // Set initial color when data loads
-  useState(() => {
-    if (productData && !selectedColor) {
-      const initialColor = productData.variants?.find((v: any) => v.stock > 0)?.color || productData.color || productData.variants?.[0]?.color;
-      setSelectedColor(initialColor);
-    }
-  });
+  // Product details load asynchronously; initialize colour and its matching gallery image.
+  useEffect(() => {
+    if (!productData) return;
+    const initialColor = productData.variants?.find((v: any) => v.stock > 0)?.color || productData.color || productData.variants?.[0]?.color || null;
+    setSelectedColor(initialColor);
+    const matchingImageIndex = initialColor
+      ? (productData.images?.findIndex((img: any) => img.color?.toLowerCase().trim() === String(initialColor).toLowerCase().trim()) ?? -1)
+      : -1;
+    setSelectedImageIndex(matchingImageIndex >= 0 ? matchingImageIndex : 0);
+  }, [productData?.id]);
 
   const colorMap: Record<string, string> = {
     "orange": "#D35400", // Burnt Orange
@@ -161,9 +165,10 @@ const ProductDetail = () => {
     ? productData.variants?.find((v: any) => v.color?.toLowerCase().trim() === selectedColor.toLowerCase().trim())
     : productData.variants?.[0];
 
-  const currentImage = selectedColor
-    ? productData.images?.find((img: any) => img.color?.toLowerCase().trim() === selectedColor.toLowerCase().trim())?.imageUrl || productData.images?.[0]?.imageUrl
-    : productData.images?.[0]?.imageUrl;
+  const currentImage =
+    productData.images?.[selectedImageIndex]?.imageUrl ||
+    (selectedColor ? productData.images?.find((img: any) => img.color?.toLowerCase().trim() === selectedColor.toLowerCase().trim())?.imageUrl : undefined) ||
+    productData.images?.[0]?.imageUrl;
 
   const handleAddToWishlist = () => {
     if (user?.role === "ADMIN") {
@@ -199,19 +204,28 @@ const ProductDetail = () => {
         </Link>
         
         <div className="grid md:grid-cols-2 gap-12 lg:gap-24">
-          <div className="rounded-3xl overflow-hidden aspect-[3/4] bg-secondary/20 border group relative">
-            <img 
-              src={resolveImageUrl(currentImage || productData.image || productData.mainImage) || "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80"}
-              alt={productData.name} 
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80";
-              }}
-            />
+          <div className="space-y-3">
+            <div className="rounded-3xl overflow-hidden aspect-[3/4] bg-secondary/20 border group relative">
+              <img
+                src={resolveImageUrl(currentImage || productData.image || productData.mainImage) || "/placeholder.svg"}
+                alt={productData.name}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/placeholder.svg"; }}
+              />
+            </div>
             {productData.images?.length > 1 && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                {productData.images.map((_: any, i: number) => (
-                  <div key={i} className={`w-2 h-2 rounded-full ${i === 0 ? 'bg-white' : 'bg-white/40'}`} />
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2" aria-label="Product image gallery">
+                {productData.images.map((img: any, i: number) => (
+                  <button
+                    key={img.id || img.imageUrl || i}
+                    type="button"
+                    onClick={() => { setSelectedImageIndex(i); if (img.color) setSelectedColor(img.color); }}
+                    aria-label={"View product photo " + (i + 1)}
+                    aria-pressed={selectedImageIndex === i}
+                    className={"aspect-square overflow-hidden rounded-xl border-2 bg-secondary/20 transition-all " + (selectedImageIndex === i ? "border-primary ring-2 ring-primary/20" : "border-transparent hover:border-primary/40")}
+                  >
+                    <img src={resolveImageUrl(img.imageUrl)} alt={productData.name + " view " + (i + 1)} className="w-full h-full object-cover" />
+                  </button>
                 ))}
               </div>
             )}
@@ -225,6 +239,7 @@ const ProductDetail = () => {
             </div>
             
             <h1 className="text-4xl lg:text-5xl font-display font-bold mt-4 mb-2 leading-tight">{productData.name}</h1>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">Product ID: {productData.id}</p>
             
             <div className="flex items-center gap-2 mb-6">
               <div className="flex text-gold">
@@ -258,7 +273,7 @@ const ProductDetail = () => {
                   {productData.availableColors.map((color: string) => (
                     <button
                       key={color}
-                      onClick={() => setSelectedColor(color)}
+                      onClick={() => { setSelectedColor(color); const imageIndex = productData.images?.findIndex((img: any) => img.color?.toLowerCase().trim() === color.toLowerCase().trim()) ?? -1; if (imageIndex >= 0) setSelectedImageIndex(imageIndex); }}
                       className={`w-10 h-10 rounded-full border-2 transition-all flex items-center justify-center p-0.5 ${selectedColor === color ? 'border-primary scale-110 shadow-lg' : 'border-transparent hover:border-muted hover:scale-105'}`}
                       title={color}
                     >
