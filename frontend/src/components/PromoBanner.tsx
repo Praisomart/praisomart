@@ -4,7 +4,7 @@ import { Truck, ShieldCheck, RefreshCw, Headphones } from "lucide-react";
 const features = [
   { icon: Truck, title: "Free Shipping", desc: "On orders above ₹1000" },
   { icon: ShieldCheck, title: "Secure Payment", desc: "100% protected" },
-  { icon: RefreshCw, title: "Easy Returns", desc: "7-day return policy" },
+  { icon: RefreshCw, title: "Easy Returns", desc: "For damaged items only" },
   { icon: Headphones, title: "24/7 Support", desc: "Dedicated help" },
 ];
 
