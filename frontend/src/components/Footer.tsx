@@ -20,8 +20,10 @@ const Footer = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h3 className="font-display text-3xl font-bold mb-2">Praiso Mart</h3>
-            <div className="h-0.5 w-10 bg-gold mb-4 rounded-full" />
+            <div className="flex items-center gap-3 mb-4">
+              <img src="/images/praisomart-logo.webp" alt="Praisomart logo" className="h-16 w-16 rounded-full bg-white object-contain" />
+              <h3 className="font-display text-2xl font-bold">Praiso Mart</h3>
+            </div>
             <p className="text-sm text-primary-foreground/60 mb-6 leading-relaxed">
               Where Elegance Meets Tradition. Curating the finest Indian ethnic wear since 2020.
             </p>
@@ -70,8 +72,8 @@ const Footer = () => {
             <h4 className="font-display text-lg font-semibold mb-5">Customer Service</h4>
             <ul className="space-y-3">
               {[
-                { name: "FAQ", href: "/" },
-                { name: "Privacy Policy", href: "/" },
+                { name: "FAQ", href: "/faq" },
+                { name: "Privacy Policy", href: "/privacy-policy" },
                 { name: "Return Policy", href: "/return-policy" },
               ].map((link) => (
                 <li key={link.name}>
@@ -99,11 +101,11 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-3 text-sm text-primary-foreground/60">
                 <Phone size={16} className="shrink-0 text-gold" />
-                +91 98765 43210
+                <a href="tel:+919566987450" className="hover:text-gold transition-colors">+91 95669 87450</a>
               </li>
               <li className="flex items-center gap-3 text-sm text-primary-foreground/60">
                 <Mail size={16} className="shrink-0 text-gold" />
-                support@praisomart.in
+                <a href="mailto:praisomart@gmail.com" className="hover:text-gold transition-colors">praisomart@gmail.com</a>
               </li>
             </ul>
           </motion.div>
