@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -43,6 +43,16 @@ const AllProducts = () => {
   const [selectedSort, setSelectedSort] = useState("newest");
   const [selectedPriceRange, setSelectedPriceRange] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchParams.get("focusSearch") !== "1") return;
+    searchInputRef.current?.focus();
+    searchInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("focusSearch");
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [showFilters, setShowFilters] = useState(true);
   const [gridCols, setGridCols] = useState(4);
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -213,7 +223,9 @@ const AllProducts = () => {
             </button>
             <div className="relative">
               <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input 
+              <input
+                ref={searchInputRef}
+                type="search"
                 placeholder="Search products..."
                 className="pl-11 pr-4 py-3 rounded-2xl border bg-background w-64 text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 value={searchQuery}
