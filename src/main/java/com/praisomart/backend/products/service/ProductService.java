@@ -114,6 +114,9 @@ public class ProductService {
                 availableColors,
                 p.getImages() == null ? List.of() :
                         p.getImages().stream()
+                                .sorted(java.util.Comparator
+                                        .comparingInt((ProductImage img) -> img.getDisplayOrder() == null ? 0 : img.getDisplayOrder())
+                                        .thenComparing(img -> img.getId() == null ? 0L : img.getId()))
                                 .map(img -> new ImageResponse(img.getImageUrl(), img.getColor(), img.getPrimary()))
                                 .toList(),
                 p.getVariants() == null ? List.of() :
