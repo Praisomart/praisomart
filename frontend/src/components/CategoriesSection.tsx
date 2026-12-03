@@ -21,20 +21,16 @@ const CategoriesSection = () => {
   const { data: dbCategories } = useCategories();
   
   const categories = dbCategories?.map((c: any) => {
-    let image = categorySarees;
-    if (c.name.toLowerCase().includes("legging")) {
-      image = categoryLeggings;
-    } else if (c.name.toLowerCase().includes("top")) {
-      image = categoryTops;
-    } else if (c.name.toLowerCase().includes("saree")) {
-      image = categorySarees;
-    } else if (c.name.toLowerCase().includes("fabric")) {
-      image = "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80";
-    } else if (c.name.toLowerCase().includes("blouse")) {
-      image = "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&q=80";
-    } else if (c.imageUrl) {
-      image = c.imageUrl;
-    }
+    const name = (c.name || "").toLowerCase();
+    // An image selected in Admin is authoritative; presets are only fallbacks.
+    const image = c.imageUrl || (
+      name.includes("legging") ? categoryLeggings :
+      name.includes("top") ? categoryTops :
+      name.includes("saree") ? categorySarees :
+      name.includes("fabric") ? "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80" :
+      name.includes("blouse") ? "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&q=80" :
+      categorySarees
+    );
 
     return {
       name: c.name,
