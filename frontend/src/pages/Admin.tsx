@@ -406,6 +406,26 @@ const Admin = () => {
     }
   };
 
+  const handleRemoveCustomer = async (userItem: any) => {
+    if (userItem.role !== "USER") {
+      toast.error("Only ordinary customer accounts can be removed.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Remove ${userItem.name}'s customer account? Their email and mobile number will be released for a new registration. Existing orders and payment records will be retained with the customer details anonymised. This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    try {
+      await apiFetch(`/admin/dashboard/users/${userItem.id}`, { method: "DELETE" });
+      toast.success("Customer account removed. Their email and mobile can now be used for a new account.");
+      await Promise.all([fetchUsers(), fetchStats()]);
+    } catch (e: any) {
+      toast.error(e.message || "Failed to remove customer account");
+    }
+  };
+
   const fetchCoupons = async () => {
     try {
       const data = await apiFetch("/admin/marketing/coupons");
@@ -1733,17 +1753,28 @@ const Admin = () => {
                                   {userItem.createdAt ? new Date(userItem.createdAt).toLocaleDateString("en-US", { year: 'numeric', month: 'short', day: 'numeric' }) : "N/A"}
                                 </td>
                                 <td className="p-4 text-right">
-                                  <button
-                                    onClick={() => handleToggleUserVerify(userItem.id)}
-                                    disabled={currentUser?.role === 'MINOR_ADMIN' || userItem.email === currentUser?.email}
-                                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border disabled:opacity-50 disabled:cursor-not-allowed ${
-                                      userItem.isVerified 
-                                        ? 'hover:bg-destructive/10 text-destructive border-destructive/20 hover:border-destructive/30' 
-                                        : 'hover:bg-primary/10 text-primary border-primary/20 hover:border-primary/30'
-                                    }`}
-                                  >
-                                    {userItem.isVerified ? 'Block Account' : 'Verify Account'}
-                                  </button>
+                                  <div className="inline-flex items-center gap-2">
+                                    <button
+                                      onClick={() => handleToggleUserVerify(userItem.id)}
+                                      disabled={currentUser?.role === 'MINOR_ADMIN' || userItem.email === currentUser?.email}
+                                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border disabled:opacity-50 disabled:cursor-not-allowed ${
+                                        userItem.isVerified
+                                          ? 'hover:bg-destructive/10 text-destructive border-destructive/20 hover:border-destructive/30'
+                                          : 'hover:bg-primary/10 text-primary border-primary/20 hover:border-primary/30'
+                                      }`}
+                                    >
+                                      {userItem.isVerified ? 'Block Account' : 'Verify Account'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveCustomer(userItem)}
+                                      disabled={currentUser?.role !== 'ADMIN' || userItem.role !== 'USER' || userItem.email === currentUser?.email}
+                                      title="Remove customer account and release their email/mobile for new registration"
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-destructive/25 text-destructive hover:bg-destructive/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                                    >
+                                      <Trash2 size={13} /> Remove
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
