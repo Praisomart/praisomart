@@ -1,6 +1,7 @@
 package com.praisomart.backend.adminPanel.controller;
 
 import com.praisomart.backend.adminPanel.dto.ProductRequestDTO;
+import com.praisomart.backend.adminPanel.dto.ProductAdminResponseDTO;
 import com.praisomart.backend.adminPanel.service.ProductServiceAdmin;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -38,11 +39,10 @@ public class ProductAdminController {
 
     @PreAuthorize("hasAnyAuthority('ADMIN', 'MINOR_ADMIN')")
     @org.springframework.web.bind.annotation.PutMapping("/{id}")
-    public ResponseEntity<?> updateProduct(
+    public ResponseEntity<ProductAdminResponseDTO> updateProduct(
             @org.springframework.web.bind.annotation.PathVariable Long id,
             @Valid @RequestBody ProductRequestDTO request) {
-        productServiceAdmin.updateProduct(id, request);
-        return ResponseEntity.ok("Product updated successfully");
+        return ResponseEntity.ok(productServiceAdmin.updateProduct(id, request));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
