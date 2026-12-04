@@ -239,7 +239,10 @@ const ProductDetail = () => {
             </div>
             
             <h1 className="text-4xl lg:text-5xl font-display font-bold mt-4 mb-2 leading-tight">{productData.name}</h1>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">Product ID: {productData.id}</p>
+            <div className="mb-4 space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Product Code: {productData.productCode || "Not assigned"}</p>
+              <p className="text-[10px] text-muted-foreground">Database ID: {productData.id}</p>
+            </div>
             
             <div className="flex items-center gap-2 mb-6">
               <div className="flex text-gold">
@@ -574,7 +577,7 @@ const ProductDetail = () => {
                 >
                   <div className="aspect-[3/4] rounded-2xl overflow-hidden border bg-secondary/10 mb-4">
                     <img 
-                      src={suggested.image || "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80"} 
+                      src={resolveImageUrl(suggested.image) || "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80"} 
                       alt={suggested.name}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
