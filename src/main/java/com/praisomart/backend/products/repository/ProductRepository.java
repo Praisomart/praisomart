@@ -48,6 +48,8 @@ ORDER BY
             Pageable pageable
     );
 
+    Optional<Product> findByProductCodeIgnoreCase(String productCode);
+
     // Size filter (optional use if needed)
     @Query("""
         SELECT DISTINCT p.id FROM Product p
