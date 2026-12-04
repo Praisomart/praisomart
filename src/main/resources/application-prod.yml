@@ -1,0 +1,19 @@
+spring:
+  jpa:
+    hibernate:
+      # Let Hibernate add newly introduced nullable/product metadata columns
+      # to the existing H2 file database during application startup.
+      ddl-auto: update
+  h2:
+    console:
+      # Never expose the H2 administration console in production.
+      enabled: false
+  sql:
+    # Production must never replay development seed MERGE statements.
+    init:
+      mode: never
+
+logging:
+  level:
+    com.praisomart.backend: INFO
+    org.springframework.security: WARN
