@@ -152,7 +152,13 @@ public class ProductServiceAdmin {
     }
 
     private String generateDefaultProductCode(Long productId) {
-        return String.format(java.util.Locale.ROOT, "PM-%06d", productId);
+        String baseCode = String.format(java.util.Locale.ROOT, "PM-%06d", productId);
+        String candidate = baseCode;
+        int suffix = 2;
+        while (productRepository.findByProductCodeIgnoreCase(candidate).isPresent()) {
+            candidate = baseCode + "-" + suffix++;
+        }
+        return candidate;
     }
 
     private void validateProductCode(String productCode, Long currentProductId) {
@@ -228,7 +234,9 @@ public class ProductServiceAdmin {
 
         String requestedProductCode = normalizeProductCode(request.getProductCode());
         if (requestedProductCode == null) {
-            requestedProductCode = generateDefaultProductCode(product.getId());
+            requestedProductCode = product.getProductCode() != null
+                    ? product.getProductCode()
+                    : generateDefaultProductCode(product.getId());
         }
         validateProductCode(requestedProductCode, product.getId());
         product.setProductCode(requestedProductCode);
