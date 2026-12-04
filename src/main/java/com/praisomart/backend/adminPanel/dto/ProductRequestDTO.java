@@ -13,6 +13,9 @@ public class ProductRequestDTO {
     @NotBlank(message = "Product name is required")
     private String name;
 
+    @Size(max = 64, message = "Product code must be 64 characters or fewer")
+    private String productCode;
+
     private String description;
 
     @NotBlank(message = "Color is required")
@@ -27,6 +30,9 @@ public class ProductRequestDTO {
 
     @Valid
     private List<ProductImageDTO> images;
+
+    public String getProductCode() { return productCode; }
+    public void setProductCode(String productCode) { this.productCode = productCode; }
 
     public Long getCategoryId() {
         return categoryId;
