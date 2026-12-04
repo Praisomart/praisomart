@@ -10,6 +10,8 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import com.praisomart.backend.auth.entity.User;
+import com.praisomart.backend.auth.repository.UserRepository;
 
 import java.io.IOException;
 import java.util.List;
@@ -18,9 +20,11 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
+    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserRepository userRepository) {
         this.jwtUtil = jwtUtil;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -45,16 +49,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 // Extract data safely
                 Long userId = jwtUtil.extractUserId(jwt);
                 String username = jwtUtil.extractUsername(jwt);
-                List<SimpleGrantedAuthority> authorities = jwtUtil.extractAuthorities(jwt);
+
+                // Reload the account so removed users and changed roles take effect immediately.
+                User account = userRepository.findById(userId).orElse(null);
+                if (account == null || "DELETED".equalsIgnoreCase(account.getRole())
+                        || !username.equals(account.getEmail())) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("text/plain");
+                    response.getWriter().write("Account is no longer active. Please sign in again.");
+                    return;
+                }
+
+                List<SimpleGrantedAuthority> authorities =
+                        List.of(new SimpleGrantedAuthority(account.getRole()));
 
                 CustomerUserDetails userDetails = new CustomerUserDetails(
                         userId,
-                        username,
+                        account.getEmail(),
                         "",
                         authorities
                 );
 
-                //  Validate token
+                // Validate token against the current account identity
                 if (jwtUtil.isTokenValid(jwt, userDetails)) {
 
                     UsernamePasswordAuthenticationToken authToken =
