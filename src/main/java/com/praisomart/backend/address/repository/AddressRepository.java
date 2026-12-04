@@ -10,6 +10,8 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
 
     List<Address> findByUserIdAndIsActiveTrue(Long userId);
 
+    void deleteByUserId(Long userId);
+
     List<Address>findByUserIdAndIsActiveTrueOrderByIsDefaultDesc(Long userId);
 
     Optional<Address> findByUserIdAndIsDefaultTrueAndIsActiveTrue(Long userId);
