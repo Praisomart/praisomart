@@ -11,6 +11,8 @@ public interface CartRepository extends JpaRepository<Cart,Long> {
 
     Optional<Cart> findByUserIdAndIsActiveTrue(Long id);
 
+    java.util.List<Cart> findAllByUserId(Long userId);
+
 
 
 }
