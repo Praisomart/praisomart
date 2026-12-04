@@ -6,6 +6,7 @@ public class ProductDetailResponse {
 
     private Long id;
     private String name;
+    private String productCode;
     private String description;
     private String color;
     private List<ImageResponse> images;
@@ -46,6 +47,8 @@ public class ProductDetailResponse {
     public void setId(Long id) { this.id = id; }
 
     public String getName() { return name; }
+    public String getProductCode() { return productCode; }
+    public void setProductCode(String productCode) { this.productCode = productCode; }
     public void setName(String name) { this.name = name; }
 
     public String getDescription() { return description; }
