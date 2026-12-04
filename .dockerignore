@@ -11,4 +11,4 @@ target
 *.lock.db
 .env
 .env.*
-! .env.example
+!.env.example
