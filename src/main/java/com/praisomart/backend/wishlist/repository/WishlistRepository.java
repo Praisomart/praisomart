@@ -13,6 +13,8 @@ public interface WishlistRepository extends JpaRepository<WishlistEntity, Long> 
 
     Optional<WishlistEntity> findByUserAndProduct(User user, Product product);
 
+    void deleteByUser(User user);
+
     List<WishlistEntity> findByUserAndIsActiveTrue(User user);
 
     boolean existsByUserAndProductAndIsActiveTrue(User user, Product product);
