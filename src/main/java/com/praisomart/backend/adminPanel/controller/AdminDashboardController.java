@@ -125,6 +125,11 @@ public class AdminDashboardController {
         if (auth == null || !(auth.getPrincipal() instanceof com.praisomart.backend.auth.security.CustomerUserDetails)) {
             return ResponseEntity.status(401).body(Map.of("success", false, "message", "Administrator authentication required."));
         }
+        boolean superAdmin = auth.getAuthorities().stream()
+                .anyMatch(authority -> "ADMIN".equals(authority.getAuthority()));
+        if (!superAdmin) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "Only a Super Admin can remove customer accounts."));
+        }
 
         com.praisomart.backend.auth.security.CustomerUserDetails principal =
                 (com.praisomart.backend.auth.security.CustomerUserDetails) auth.getPrincipal();
