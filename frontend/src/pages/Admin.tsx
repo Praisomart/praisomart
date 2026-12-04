@@ -565,18 +565,31 @@ const Admin = () => {
 
     setIsLoading(true);
     try {
+      let successMessage = "Product created successfully!";
+
       if (editingProduct) {
-        await apiFetch(`/admin/products/${editingProduct.id}`, {
+        const savedProduct = await apiFetch(`/admin/products/${editingProduct.id}`, {
           method: "PUT",
           body: JSON.stringify({
-          ...productData,
-          images: [
-            { imageUrl: productData.coverImage, isPrimary: true, color: productData.variants[0]?.color, displayOrder: 0 },
-            ...productData.galleryImages.map((img, index) => ({ imageUrl: img.url, isPrimary: false, color: img.color, displayOrder: index + 1 }))
-          ]
-        }),
+            ...productData,
+            images: [
+              { imageUrl: productData.coverImage, isPrimary: true, color: productData.variants[0]?.color, displayOrder: 0 },
+              ...productData.galleryImages.map((img, index) => ({ imageUrl: img.url, isPrimary: false, color: img.color, displayOrder: index + 1 }))
+            ]
+          })
         });
-        toast.success("Product updated successfully!");
+
+        const expectedCode = productData.productCode.trim().toUpperCase();
+        if (
+          !savedProduct ||
+          Number(savedProduct.id) !== Number(editingProduct.id) ||
+          savedProduct.name !== productData.name.trim() ||
+          (expectedCode && savedProduct.productCode !== expectedCode)
+        ) {
+          throw new Error("The backend did not confirm the saved product values. The update was not marked successful.");
+        }
+
+        successMessage = "Product updated and verified successfully!";
         setEditingProduct(null);
         setActiveTab("manage-products");
       } else {
@@ -588,11 +601,10 @@ const Admin = () => {
               { imageUrl: productData.coverImage, isPrimary: true, color: productData.variants[0]?.color, displayOrder: 0 },
               ...productData.galleryImages.map((img, index) => ({ imageUrl: img.url, isPrimary: false, color: img.color, displayOrder: index + 1 }))
             ]
-          }),
+          })
         });
-        toast.success("Product created successfully!");
       }
-      
+
       setProductData({
         name: "",
         productCode: "",
@@ -603,7 +615,9 @@ const Admin = () => {
         coverImage: "",
         galleryImages: []
       });
-      refetchProducts();
+
+      await refetchProducts();
+      toast.success(successMessage);
     } catch (error: any) {
       toast.error(error.message || "Operation failed");
     } finally {
