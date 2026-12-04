@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Praisomart logo</title>
+  <desc id="desc">Pink RM monogram and Praisomart lettering inside a teal circular border.</desc>
+  <defs>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#168b96"/>
+      <stop offset="0.52" stop-color="#31c0c1"/>
+      <stop offset="1" stop-color="#167f8d"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#f24c86"/>
+      <stop offset="1" stop-color="#e93679"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="#fff"/>
+  <circle cx="540" cy="540" r="490" fill="none" stroke="url(#teal)" stroke-width="15"/>
+  <g fill="url(#pink)" font-family="'Bodoni MT', Didot, 'Times New Roman', serif" font-weight="400">
+    <text x="112" y="640" font-size="490" letter-spacing="-35">R</text>
+    <text x="350" y="825" font-size="455" letter-spacing="-26">M</text>
+  </g>
+  <g fill="#ed4a83" font-family="'Bodoni MT', Didot, 'Times New Roman', serif" font-style="italic">
+    <text x="445" y="490" font-size="49">raiso</text>
+    <text x="765" y="785" font-size="54">art</text>
+  </g>
+</svg>
