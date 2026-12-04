@@ -1,0 +1,14 @@
+.git
+.github
+frontend/node_modules
+frontend/dist
+node_modules
+dist
+target
+**/target
+*.db
+*.mv.db
+*.lock.db
+.env
+.env.*
+! .env.example
