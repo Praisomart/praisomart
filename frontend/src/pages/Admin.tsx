@@ -210,6 +210,7 @@ const Admin = () => {
   
   const [productData, setProductData] = useState({
     name: "",
+    productCode: "",
     description: "",
     color: "",
     categoryId: 1,
@@ -564,8 +565,8 @@ const Admin = () => {
           body: JSON.stringify({
             ...productData,
             images: [
-              { imageUrl: productData.coverImage, isPrimary: true, color: productData.variants[0]?.color },
-              ...productData.galleryImages.map(img => ({ imageUrl: img.url, isPrimary: false, color: img.color }))
+              { imageUrl: productData.coverImage, isPrimary: true, color: productData.variants[0]?.color, displayOrder: 0 },
+              ...productData.galleryImages.map((img, index) => ({ imageUrl: img.url, isPrimary: false, color: img.color, displayOrder: index + 1 }))
             ]
           }),
         });
@@ -574,6 +575,7 @@ const Admin = () => {
       
       setProductData({
         name: "",
+        productCode: "",
         description: "",
         color: "",
         categoryId: 1,
@@ -598,6 +600,7 @@ const Admin = () => {
         const gallery = data.images?.filter((i: any) => !i.isPrimary) || [];
         setProductData({
           name: data.name,
+          productCode: data.productCode || "",
           description: data.description || "",
           color: data.color || "",
           categoryId: data.categoryId || 1,
@@ -696,6 +699,7 @@ const Admin = () => {
   const filteredProducts = productsData?.content?.filter((p: any) => 
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
     p.id.toString().includes(searchQuery) ||
+    (p.productCode || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
     p.availableColors?.some((c: string) => c.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
@@ -742,6 +746,7 @@ const Admin = () => {
                 setEditingProduct(null);
                 setProductData({
                   name: "",
+                  productCode: "",
                   description: "",
                   color: "",
                   categoryId: 1,
@@ -914,6 +919,21 @@ const Admin = () => {
                             onChange={val => setProductData({...productData, color: val})}
                           />
                         </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-8">
+                      <div className="space-y-3">
+                        <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Custom Product ID / SKU</label>
+                        <input
+                          type="text"
+                          maxLength={64}
+                          placeholder="e.g. PM-SAREE-001"
+                          className="w-full px-5 py-4 rounded-2xl border bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none uppercase"
+                          value={productData.productCode}
+                          onChange={e => setProductData(prev => ({ ...prev, productCode: e.target.value.toUpperCase() }))}
+                        />
+                        <p className="text-[11px] text-muted-foreground">Optional unique store code. Leave blank to auto-generate one. The database ID remains system-managed.</p>
                       </div>
                     </div>
 
@@ -1225,7 +1245,7 @@ const Admin = () => {
                       <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                       <input
                         ref={inventorySearchRef}
-                        placeholder="Search by name or ID..."
+                        placeholder="Search by name, product code or ID..."
                         className="w-full pl-12 pr-4 py-3 rounded-2xl border bg-secondary/10 focus:bg-background transition-all outline-none"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -1243,7 +1263,7 @@ const Admin = () => {
                         <div className="flex items-center gap-6">
                           <div className="w-20 h-20 bg-muted rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-500">
                             <img 
-                              src={product.image || '/placeholder.svg'} 
+                              src={resolveImageUrl(product.image) || '/placeholder.svg'} 
                               alt={product.name} 
                               className="w-full h-full object-cover"
                               onError={(e) => {
@@ -1253,8 +1273,9 @@ const Admin = () => {
                           </div>
                           <div>
                             <p className="font-bold text-lg">{product.name}</p>
-                            <div className="flex items-center gap-3 mt-1">
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground uppercase">ID: {product.id}</span>
+                            <div className="flex items-center gap-2 mt-1 flex-wrap">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary uppercase">Product Code: {product.productCode || "Not assigned"}</span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground uppercase">Database ID: {product.id}</span>
                               <span className="text-xs font-medium text-primary">₹{product.price}</span>
                               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${product.inStock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                                 {product.inStock ? 'IN STOCK' : 'OUT OF STOCK'}
