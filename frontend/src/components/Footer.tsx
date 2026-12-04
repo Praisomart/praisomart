@@ -21,7 +21,7 @@ const Footer = () => {
             viewport={{ once: true }}
           >
             <div className="flex items-center gap-3 mb-4">
-              <img src="/images/praisomart-logo.webp" alt="Praisomart logo" className="h-16 w-16 rounded-full bg-white object-contain" />
+              <img src="/images/praisomart-logo.webp?v=20261204" alt="Praisomart logo" className="h-16 w-16 rounded-full bg-white object-contain" />
               <h3 className="font-display text-2xl font-bold">Praiso Mart</h3>
             </div>
             <p className="text-sm text-primary-foreground/60 mb-6 leading-relaxed">
