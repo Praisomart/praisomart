@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/api";
 
 export interface Product {
   id: number;
+  productCode?: string;
   name: string;
   description?: string;
   price: number;
