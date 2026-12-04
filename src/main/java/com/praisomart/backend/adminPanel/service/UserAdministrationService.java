@@ -1,6 +1,7 @@
 package com.praisomart.backend.adminPanel.service;
 
 import com.praisomart.backend.auth.entity.User;
+import com.praisomart.backend.address.repository.AddressRepository;
 import com.praisomart.backend.auth.repository.OtpVerificationRepository;
 import com.praisomart.backend.auth.repository.UserRepository;
 import com.praisomart.backend.cart.entity.Cart;
@@ -19,6 +20,7 @@ import java.util.UUID;
 public class UserAdministrationService {
 
     private final UserRepository userRepository;
+    private final AddressRepository addressRepository;
     private final CartRepository cartRepository;
     private final WishlistRepository wishlistRepository;
     private final OtpVerificationRepository otpVerificationRepository;
@@ -26,12 +28,14 @@ public class UserAdministrationService {
 
     public UserAdministrationService(
             UserRepository userRepository,
+            AddressRepository addressRepository,
             CartRepository cartRepository,
             WishlistRepository wishlistRepository,
             OtpVerificationRepository otpVerificationRepository,
             PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
+        this.addressRepository = addressRepository;
         this.cartRepository = cartRepository;
         this.wishlistRepository = wishlistRepository;
         this.otpVerificationRepository = otpVerificationRepository;
@@ -61,6 +65,7 @@ public class UserAdministrationService {
 
         // Remove personal shopping data that should not carry into a new account.
         wishlistRepository.deleteByUser(customer);
+        addressRepository.deleteByUserId(customer.getId());
         List<Cart> carts = cartRepository.findAllByUserId(customer.getId());
         if (!carts.isEmpty()) {
             cartRepository.deleteAll(carts);
