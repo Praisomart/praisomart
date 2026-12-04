@@ -152,7 +152,7 @@ public class ProductServiceAdmin {
     }
 
     private String generateDefaultProductCode(Long productId) {
-        String baseCode = String.format(java.util.Locale.ROOT, "PM-%06d", productId);
+        String baseCode = "PM-" + productId;
         String candidate = baseCode;
         int suffix = 2;
         while (productRepository.findByProductCodeIgnoreCase(candidate).isPresent()) {
