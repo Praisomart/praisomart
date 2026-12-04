@@ -1,6 +1,7 @@
 package com.praisomart.backend.adminPanel.controller;
 
 import com.praisomart.backend.adminPanel.service.AdminDashboardService;
+import com.praisomart.backend.adminPanel.service.UserAdministrationService;
 import com.praisomart.backend.orders.entity.Order;
 import com.praisomart.backend.orders.repository.OrderRepository;
 import com.praisomart.backend.wishlist.entity.WishlistEntity;
@@ -25,6 +26,9 @@ public class AdminDashboardController {
     private AdminDashboardService dashboardService;
 
     @Autowired
+    private UserAdministrationService userAdministrationService;
+
+    @Autowired
     private OrderRepository orderRepository;
 
     @Autowired
@@ -46,7 +50,9 @@ public class AdminDashboardController {
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> getAllUsers() {
         List<User> users = userRepository.findAll();
-        List<Map<String, Object>> response = users.stream().map(u -> {
+        List<Map<String, Object>> response = users.stream()
+                .filter(u -> !"DELETED".equalsIgnoreCase(u.getRole()))
+                .map(u -> {
             Map<String, Object> map = new HashMap<>();
             map.put("id", u.getId());
             map.put("name", u.getName());
@@ -110,6 +116,25 @@ public class AdminDashboardController {
         return ResponseEntity.ok(res);
     }
 
+    @DeleteMapping("/users/{userId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<?> removeCustomer(@PathVariable Long userId) {
+        org.springframework.security.core.Authentication auth =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof com.praisomart.backend.auth.security.CustomerUserDetails)) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Administrator authentication required."));
+        }
+
+        com.praisomart.backend.auth.security.CustomerUserDetails principal =
+                (com.praisomart.backend.auth.security.CustomerUserDetails) auth.getPrincipal();
+
+        userAdministrationService.removeCustomerAccount(userId, principal.getUserId());
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Customer account removed. Order history is retained with personal details anonymised."
+        ));
+    }
     @GetMapping("/wishlists")
     public ResponseEntity<List<Map<String, Object>>> getWishlists() {
         List<WishlistEntity> items = wishlistRepository.findAll();
