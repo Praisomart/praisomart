@@ -56,6 +56,10 @@ public class ProductServiceAdmin {
         product.setCategory(category);
         product.setActive(true);
 
+        String requestedProductCode = normalizeProductCode(request.getProductCode());
+        validateProductCode(requestedProductCode, null);
+        product.setProductCode(requestedProductCode);
+
         //  4. Map Variants
         Set<ProductVariant> variants = new HashSet<>();
 
@@ -132,8 +136,34 @@ public class ProductServiceAdmin {
 
         // 6. Save
         Product saved = productRepository.save(product);
+        if (saved.getProductCode() == null) {
+            saved.setProductCode(generateDefaultProductCode(saved.getId()));
+            productRepository.save(saved);
+        }
 
         return saved.getId();
+    }
+
+    private String normalizeProductCode(String productCode) {
+        if (productCode == null || productCode.isBlank()) {
+            return null;
+        }
+        return productCode.trim().toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private String generateDefaultProductCode(Long productId) {
+        return String.format(java.util.Locale.ROOT, "PM-%06d", productId);
+    }
+
+    private void validateProductCode(String productCode, Long currentProductId) {
+        if (productCode == null) {
+            return;
+        }
+        productRepository.findByProductCodeIgnoreCase(productCode).ifPresent(existing -> {
+            if (currentProductId == null || !existing.getId().equals(currentProductId)) {
+                throw new BadRequestException("Product code already exists. Choose a different code.");
+            }
+        });
     }
 
     public void deleteProduct(Long id) {
@@ -154,6 +184,7 @@ public class ProductServiceAdmin {
         ProductAdminResponseDTO response = new ProductAdminResponseDTO();
         response.setId(product.getId());
         response.setName(product.getName());
+        response.setProductCode(product.getProductCode());
         response.setDescription(product.getDescription());
         response.setColor(product.getColor());
         response.setCategoryId(product.getCategory().getId());
@@ -194,6 +225,13 @@ public class ProductServiceAdmin {
         product.setDescription(request.getDescription());
         product.setColor(request.getColor());
         product.setCategory(category);
+
+        String requestedProductCode = normalizeProductCode(request.getProductCode());
+        if (requestedProductCode == null) {
+            requestedProductCode = generateDefaultProductCode(product.getId());
+        }
+        validateProductCode(requestedProductCode, product.getId());
+        product.setProductCode(requestedProductCode);
 
         // Match and update existing variants in-place to avoid unique constraint violations
         if (request.getVariants() != null && !request.getVariants().isEmpty()) {
