@@ -13,6 +13,7 @@ import com.praisomart.backend.products.entity.ProductVariant;
 import com.praisomart.backend.products.repository.CategoryRepository;
 import com.praisomart.backend.products.repository.ProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -220,7 +221,8 @@ public class ProductServiceAdmin {
         return response;
     }
 
-    public void updateProduct(Long id, ProductRequestDTO request) {
+    @Transactional
+    public ProductAdminResponseDTO updateProduct(Long id, ProductRequestDTO request) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
@@ -326,6 +328,7 @@ public class ProductServiceAdmin {
             }
         }
 
-        productRepository.save(product);
+        Product saved = productRepository.saveAndFlush(product);
+        return getProductById(saved.getId());
     }
 }
