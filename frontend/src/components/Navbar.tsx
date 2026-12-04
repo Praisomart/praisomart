@@ -86,7 +86,7 @@ const Navbar = () => {
               whileTap={{ scale: 0.96 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
-              <img src="/images/praisomart-logo.webp" alt="Praisomart logo" className="h-full w-full object-contain" />
+              <img src="/images/praisomart-logo.webp?v=20261204" alt="Praisomart logo" className="h-full w-full object-contain" />
             </motion.div>
             <div className="flex flex-col">
               <motion.span
