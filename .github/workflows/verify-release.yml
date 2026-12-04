@@ -24,6 +24,10 @@ jobs:
           cache: maven
       - name: Compile and package backend
         run: mvn -B -DskipTests package
+      - name: Validate Hostinger deployment script syntax
+        run: bash -n ops/deploy-hostinger.sh
+      - name: Build production Docker image
+        run: docker build --tag praisomart-backend:ci .
 
   frontend-build:
     name: Frontend production build
