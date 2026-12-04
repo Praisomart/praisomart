@@ -25,6 +25,10 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .or(() -> userRepository.findByPhoneNumber(username))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
+        if ("DELETED".equalsIgnoreCase(user.getRole())) {
+            throw new UsernameNotFoundException("User account is no longer active");
+        }
+
         return new CustomerUserDetails(
                 user.getId(),
                 user.getEmail(),
