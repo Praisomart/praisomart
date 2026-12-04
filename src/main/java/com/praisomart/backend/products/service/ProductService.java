@@ -77,6 +77,7 @@ public class ProductService {
                     p.getCategory() != null ? p.getCategory().getName() : null
             );
 
+            dto.setProductCode(p.getProductCode());
             if (p.getVariants() != null && !p.getVariants().isEmpty()) {
                 dto.setDefaultVariantId(p.getVariants().iterator().next().getId());
             }
@@ -104,7 +105,7 @@ public class ProductService {
                         .distinct()
                         .toList();
 
-        return new ProductDetailResponse(
+        ProductDetailResponse response = new ProductDetailResponse(
                 p.getId(),
                 p.getName(),
                 p.getDescription(),
@@ -130,6 +131,8 @@ public class ProductService {
                                 ))
                                 .toList()
         );
+        response.setProductCode(p.getProductCode());
+        return response;
     }
 
     // ================= HELPERS =================
@@ -200,6 +203,7 @@ public class ProductService {
                             p.getCategory() != null ? p.getCategory().getName() : null
                     );
 
+            dto.setProductCode(p.getProductCode());
             if (p.getVariants() != null && !p.getVariants().isEmpty()) {
                 dto.setDefaultVariantId(p.getVariants().iterator().next().getId());
             }
@@ -239,6 +243,7 @@ public class ProductService {
                             isInStock(rp),
                             rp.getCategory().getName()
                     );
+                    dto.setProductCode(rp.getProductCode());
                     if (rp.getVariants() != null && !rp.getVariants().isEmpty()) {
                         dto.setDefaultVariantId(rp.getVariants().iterator().next().getId());
                     }
