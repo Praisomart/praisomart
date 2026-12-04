@@ -33,7 +33,9 @@ spring:
 
   sql:
     init:
-      mode: always
+      # Seed MERGE statements must not overwrite the live product catalogue on restart.
+      # Set SPRING_SQL_INIT_MODE=always only when initializing a fresh local database.
+      mode: ${SPRING_SQL_INIT_MODE:never}
 
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
