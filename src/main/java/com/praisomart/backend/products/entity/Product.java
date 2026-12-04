@@ -18,6 +18,9 @@ public class Product {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "product_code", unique = true, length = 64)
+    private String productCode;
+
     @Column(columnDefinition = "TEXT")
     private String description;
 
@@ -57,6 +60,10 @@ public class Product {
     public void setCategory(Category category) {
         this.category = category;
     }
+
+    public String getProductCode() { return productCode; }
+
+    public void setProductCode(String productCode) { this.productCode = productCode; }
 
     public String getColor() {
         return color;
