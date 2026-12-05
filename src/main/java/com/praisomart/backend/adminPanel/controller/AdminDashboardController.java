@@ -47,6 +47,25 @@ public class AdminDashboardController {
         return ResponseEntity.ok(orderRepository.findAll());
     }
 
+    @GetMapping("/admins")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<List<Map<String, Object>>> getAdministrators() {
+        List<User> administrators = userRepository.findByRoleIn(List.of("ADMIN", "MINOR_ADMIN"));
+        List<Map<String, Object>> response = administrators.stream()
+                .map(user -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("id", user.getId());
+                    map.put("name", user.getName());
+                    map.put("email", user.getEmail());
+                    map.put("phoneNumber", user.getPhoneNumber());
+                    map.put("role", user.getRole());
+                    map.put("createdAt", user.getCreatedAt());
+                    map.put("isVerified", user.getVerified());
+                    return map;
+                }).collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> getAllUsers() {
         // The Customer Directory must contain shoppers only, never administrator/staff accounts.
