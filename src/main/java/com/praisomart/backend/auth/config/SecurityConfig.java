@@ -53,9 +53,11 @@ public class SecurityConfig {
         
         // Explicitly allow localhost and production domains
         configuration.setAllowedOrigins(java.util.List.of(
-            "http://localhost:5173", 
+            "http://localhost:5173",
             "http://localhost:3000",
-            "https://praisomart.vercel.app"
+            "https://praisomart.vercel.app",
+            "https://praisomart.in",
+            "https://www.praisomart.in"
         ));
         
         configuration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
