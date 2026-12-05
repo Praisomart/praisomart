@@ -7,7 +7,7 @@ import {
   LayoutDashboard, PackagePlus, List, LogOut, ChevronRight, Sparkles, 
   Upload, LayoutGrid, BarChart3, Tag, ArrowLeft, Users, ShoppingCart, 
   Search, X, Plus, Image as ImageIcon, CreditCard, Clock, CheckCircle2,
-  ChevronLeft, Images, Archive, RotateCcw
+  ChevronLeft, Images, Archive, RotateCcw, ShieldCheck
 } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
@@ -245,6 +245,11 @@ const Admin = () => {
   const [users, setUsers] = useState<any[]>([]);
   const [usersLoading, setUsersLoading] = useState(false);
 
+  // Administrator Management States (Super Admin only)
+  const [adminUsers, setAdminUsers] = useState<any[]>([]);
+  const [adminUsersLoading, setAdminUsersLoading] = useState(false);
+  const [adminSearchQuery, setAdminSearchQuery] = useState("");
+
   // Marketing Campaign States
   const [coupons, setCoupons] = useState<any[]>([]);
   const [offers, setOffers] = useState<any[]>([]);
@@ -294,6 +299,8 @@ const Admin = () => {
       fetchRecentOrders(showArchivedOrders);
     } else if (activeTab === "users") {
       fetchUsers();
+    } else if (activeTab === "admin-management" && currentUser?.role === "ADMIN") {
+      fetchAdminUsers();
     } else if (activeTab === "marketing") {
       fetchCoupons();
       fetchOffers();
@@ -381,13 +388,25 @@ const Admin = () => {
     }
   };
 
+  const fetchAdminUsers = async () => {
+    setAdminUsersLoading(true);
+    try {
+      const data = await apiFetch("/admin/dashboard/admins");
+      setAdminUsers(data);
+    } catch (e: any) {
+      toast.error(e.message || "Failed to load administrator accounts");
+    } finally {
+      setAdminUsersLoading(false);
+    }
+  };
+
   const handleToggleUserVerify = async (userId: number) => {
     try {
       await apiFetch(`/admin/dashboard/users/${userId}/toggle-verify`, {
         method: "PUT"
       });
       toast.success("User verification status updated!");
-      fetchUsers();
+      await Promise.all([fetchUsers(), fetchAdminUsers()]);
     } catch (e: any) {
       toast.error(e.message || "Failed to update user verification");
     }
@@ -400,7 +419,7 @@ const Admin = () => {
         body: JSON.stringify({ role: newRole })
       });
       toast.success(`User role successfully changed to ${newRole}!`);
-      fetchUsers();
+      await Promise.all([fetchUsers(), fetchAdminUsers()]);
     } catch (e: any) {
       toast.error(e.message || "Failed to update user role");
     }
@@ -804,6 +823,14 @@ const Admin = () => {
             >
               <Users size={18} /> Customers
             </button>
+            {currentUser?.role === "ADMIN" && (
+              <button
+                onClick={() => setActiveTab("admin-management")}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all ${activeTab === "admin-management" ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "hover:bg-secondary text-muted-foreground"}`}
+              >
+                <ShieldCheck size={18} /> Admin Management
+              </button>
+            )}
             <button 
               onClick={() => setActiveTab("marketing")}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all ${activeTab === "marketing" ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "hover:bg-secondary text-muted-foreground"}`}
@@ -1787,6 +1814,115 @@ const Admin = () => {
                                 </td>
                               </tr>
                             ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === "admin-management" && currentUser?.role === "ADMIN" && (
+                <div className="bg-card border p-8 rounded-[2.5rem] shadow-sm space-y-6">
+                  <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-4">
+                    <div>
+                      <h3 className="font-display text-2xl font-bold">Administrator Management</h3>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Manage Super Admin and Minor Admin accounts. Only a Super Admin can access this section.
+                      </p>
+                    </div>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-2.5 text-muted-foreground" size={16} />
+                      <input
+                        type="text"
+                        placeholder="Search administrators..."
+                        value={adminSearchQuery}
+                        onChange={(e) => setAdminSearchQuery(e.target.value)}
+                        className="pl-9 pr-4 py-2 border rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary w-64 bg-background"
+                      />
+                    </div>
+                  </div>
+
+                  {adminUsersLoading ? (
+                    <div className="text-center py-12 text-muted-foreground">Loading administrator accounts...</div>
+                  ) : (
+                    <div className="overflow-x-auto rounded-2xl border">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-secondary/50 border-b text-xs font-bold text-muted-foreground uppercase">
+                            <th className="p-4">Administrator</th>
+                            <th className="p-4">Contact</th>
+                            <th className="p-4">Access Role</th>
+                            <th className="p-4">Status</th>
+                            <th className="p-4">Registered On</th>
+                            <th className="p-4 text-right">Account Control</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y text-sm">
+                          {adminUsers
+                            .filter((admin) =>
+                              (admin.name || "").toLowerCase().includes(adminSearchQuery.toLowerCase()) ||
+                              (admin.email || "").toLowerCase().includes(adminSearchQuery.toLowerCase()) ||
+                              (admin.phoneNumber || "").includes(adminSearchQuery)
+                            )
+                            .map((admin) => {
+                              const isCurrentAdmin = admin.email === currentUser?.email;
+                              return (
+                                <tr key={admin.id} className="hover:bg-secondary/20 transition-colors">
+                                  <td className="p-4 font-semibold">
+                                    <div>{admin.name}</div>
+                                    <div className="text-xs text-muted-foreground">Account ID: {admin.id}</div>
+                                  </td>
+                                  <td className="p-4 text-muted-foreground">
+                                    <div>{admin.email}</div>
+                                    <div className="text-xs">{admin.phoneNumber || "N/A"}</div>
+                                  </td>
+                                  <td className="p-4">
+                                    <select
+                                      value={admin.role}
+                                      onChange={(e) => handleChangeUserRole(admin.id, e.target.value)}
+                                      disabled={isCurrentAdmin}
+                                      title={isCurrentAdmin ? "You cannot change your own administrator role." : "Change administrator access level"}
+                                      className={`px-2.5 py-1.5 rounded-xl text-xs font-bold bg-background border focus:outline-none focus:ring-1 focus:ring-primary transition-all disabled:opacity-60 disabled:cursor-not-allowed ${admin.role === "ADMIN" ? "text-primary border-primary/20 bg-primary/5" : "text-amber-600 border-amber-500/20 bg-amber-500/5"}`}
+                                    >
+                                      <option value="ADMIN">ADMIN</option>
+                                      <option value="MINOR_ADMIN">MINOR ADMIN</option>
+                                      <option value="USER">DEMOTE TO CUSTOMER</option>
+                                    </select>
+                                  </td>
+                                  <td className="p-4">
+                                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${admin.isVerified ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>
+                                      <span className={`w-1.5 h-1.5 rounded-full ${admin.isVerified ? "bg-emerald-500" : "bg-amber-500"}`} />
+                                      {admin.isVerified ? "Active" : "Blocked"}
+                                    </span>
+                                  </td>
+                                  <td className="p-4 text-muted-foreground">
+                                    {admin.createdAt ? new Date(admin.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "N/A"}
+                                  </td>
+                                  <td className="p-4 text-right">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleToggleUserVerify(admin.id)}
+                                      disabled={isCurrentAdmin}
+                                      title={isCurrentAdmin ? "You cannot block your own account." : admin.isVerified ? "Block administrator account" : "Reactivate administrator account"}
+                                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border disabled:opacity-40 disabled:cursor-not-allowed ${admin.isVerified ? "hover:bg-destructive/10 text-destructive border-destructive/20" : "hover:bg-primary/10 text-primary border-primary/20"}`}
+                                    >
+                                      {admin.isVerified ? "Block Account" : "Unblock Account"}
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          {adminUsers.filter((admin) =>
+                            (admin.name || "").toLowerCase().includes(adminSearchQuery.toLowerCase()) ||
+                            (admin.email || "").toLowerCase().includes(adminSearchQuery.toLowerCase()) ||
+                            (admin.phoneNumber || "").includes(adminSearchQuery)
+                          ).length === 0 && (
+                            <tr>
+                              <td colSpan={6} className="p-10 text-center text-muted-foreground">
+                                {adminUsers.length === 0 ? "No administrator accounts found." : "No matching administrators."}
+                              </td>
+                            </tr>
+                          )}
                         </tbody>
                       </table>
                     </div>
