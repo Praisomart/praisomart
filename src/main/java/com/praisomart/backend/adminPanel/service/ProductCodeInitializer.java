@@ -9,14 +9,12 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
+import java.util.UUID;
 
 /**
- * Assigns stable store product codes to products created before productCode
- * existed. Existing custom codes are kept unchanged.
+ * Keeps the legacy product_code column synchronized with the products primary key.
+ * The database ID is the single authoritative product identifier.
  */
 @Component
 public class ProductCodeInitializer implements ApplicationRunner {
@@ -33,39 +31,30 @@ public class ProductCodeInitializer implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         List<Product> products = productRepository.findAll();
-        Set<String> usedCodes = new HashSet<>();
+        boolean needsSync = products.stream().anyMatch(product ->
+                product.getId() != null &&
+                !product.getId().toString().equals(product.getProductCode())
+        );
+
+        if (!needsSync) {
+            log.info("All product identifiers already match their database IDs.");
+            return;
+        }
+
+        // Move values aside first to avoid collisions with the unique product_code index
+        // while existing values are being replaced by another row's numeric ID.
+        for (Product product : products) {
+            product.setProductCode("TMP-" + UUID.randomUUID());
+        }
+        productRepository.saveAll(products);
+        productRepository.flush();
 
         for (Product product : products) {
-            String code = product.getProductCode();
-            if (code != null && !code.isBlank()) {
-                usedCodes.add(code.trim().toUpperCase(Locale.ROOT));
-            }
+            product.setProductCode(product.getId().toString());
         }
+        productRepository.saveAll(products);
+        productRepository.flush();
 
-        int assigned = 0;
-        for (Product product : products) {
-            if (product.getProductCode() != null && !product.getProductCode().isBlank()) {
-                continue;
-            }
-
-            String base = "PM-" + product.getId();
-            String candidate = base;
-            int suffix = 2;
-            while (usedCodes.contains(candidate.toUpperCase(Locale.ROOT))) {
-                candidate = base + "-" + suffix++;
-            }
-
-            product.setProductCode(candidate);
-            usedCodes.add(candidate.toUpperCase(Locale.ROOT));
-            assigned++;
-        }
-
-        if (assigned > 0) {
-            productRepository.saveAll(products);
-            productRepository.flush();
-            log.info("Assigned stable product codes to {} existing products.", assigned);
-        } else {
-            log.info("All existing products already have product codes.");
-        }
+        log.info("Synchronized {} product codes with their database IDs.", products.size());
     }
 }
