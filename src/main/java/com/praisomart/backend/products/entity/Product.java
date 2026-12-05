@@ -21,7 +21,7 @@ public class Product {
     @Column(name = "product_code", unique = true, length = 64)
     private String productCode;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 10000)
     private String description;
 
     @Column(name = "color", nullable = true)
