@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 
 import java.util.Optional;
+import java.util.List;
 
 @Repository
 public interface UserRepository extends JpaRepository<User,Long> {
@@ -15,5 +16,7 @@ public interface UserRepository extends JpaRepository<User,Long> {
     Optional<User> findByPhoneNumber(String phoneNumber);
 
     long countByRole(String role);
+
+    List<User> findByRole(String role);
 
 }
