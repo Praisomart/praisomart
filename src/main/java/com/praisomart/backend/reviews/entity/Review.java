@@ -26,13 +26,13 @@ public class Review {
     @Column(nullable = false)
     private Integer rating; // 1-5
 
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 10000)
     private String comment;
 
-    @Column(name = "image_url", columnDefinition = "TEXT")
+    @Column(name = "image_url", length = 10000)
     private String imageUrl;
 
-    @Column(name = "admin_reply", columnDefinition = "TEXT")
+    @Column(name = "admin_reply", length = 10000)
     private String adminReply;
 
     @CreationTimestamp
