@@ -210,6 +210,7 @@ const Admin = () => {
   
   const [productData, setProductData] = useState({
     name: "",
+    productCode: "",
     description: "",
     color: "",
     categoryId: 1,
