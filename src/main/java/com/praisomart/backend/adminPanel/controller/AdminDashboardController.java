@@ -49,9 +49,9 @@ public class AdminDashboardController {
 
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> getAllUsers() {
-        List<User> users = userRepository.findAll();
+        // The Customer Directory must contain shoppers only, never administrator/staff accounts.
+        List<User> users = userRepository.findByRole("USER");
         List<Map<String, Object>> response = users.stream()
-                .filter(u -> !"DELETED".equalsIgnoreCase(u.getRole()))
                 .map(u -> {
             Map<String, Object> map = new HashMap<>();
             map.put("id", u.getId());
