@@ -210,7 +210,6 @@ const Admin = () => {
   
   const [productData, setProductData] = useState({
     name: "",
-    productCode: "",
     description: "",
     color: "",
     categoryId: 1,
@@ -579,12 +578,10 @@ const Admin = () => {
           })
         });
 
-        const expectedCode = productData.productCode.trim().toUpperCase();
         if (
           !savedProduct ||
           Number(savedProduct.id) !== Number(editingProduct.id) ||
-          savedProduct.name !== productData.name.trim() ||
-          (expectedCode && savedProduct.productCode !== expectedCode)
+          savedProduct.name !== productData.name.trim()
         ) {
           throw new Error("The backend did not confirm the saved product values. The update was not marked successful.");
         }
@@ -607,7 +604,6 @@ const Admin = () => {
 
       setProductData({
         name: "",
-        productCode: "",
         description: "",
         color: "",
         categoryId: 1,
@@ -634,7 +630,6 @@ const Admin = () => {
         const gallery = data.images?.filter((i: any) => !i.isPrimary) || [];
         setProductData({
           name: data.name,
-          productCode: data.productCode || "",
           description: data.description || "",
           color: data.color || "",
           categoryId: data.categoryId || 1,
@@ -780,7 +775,6 @@ const Admin = () => {
                 setEditingProduct(null);
                 setProductData({
                   name: "",
-                  productCode: "",
                   description: "",
                   color: "",
                   categoryId: 1,
@@ -956,19 +950,12 @@ const Admin = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-8">
-                      <div className="space-y-3">
-                        <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Custom Product ID / SKU</label>
-                        <input
-                          type="text"
-                          maxLength={64}
-                          placeholder="e.g. PM-SAREE-001"
-                          className="w-full px-5 py-4 rounded-2xl border bg-background focus:ring-2 focus:ring-primary/20 transition-all outline-none uppercase"
-                          value={productData.productCode}
-                          onChange={e => setProductData(prev => ({ ...prev, productCode: e.target.value.toUpperCase() }))}
-                        />
-                        <p className="text-[11px] text-muted-foreground">Optional unique store code. Leave blank to auto-generate one. The database ID remains system-managed.</p>
+                    <div className="space-y-3">
+                      <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Product ID</label>
+                      <div className="w-full px-5 py-4 rounded-2xl border bg-muted text-muted-foreground min-h-[60px] flex items-center font-mono">
+                        {editingProduct ? editingProduct.id : "Assigned automatically when the product is saved"}
                       </div>
+                      <p className="text-[11px] text-muted-foreground">The database-generated ID is the single product identifier. It cannot be manually changed.</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-8">
@@ -1308,8 +1295,7 @@ const Admin = () => {
                           <div>
                             <p className="font-bold text-lg">{product.name}</p>
                             <div className="flex items-center gap-2 mt-1 flex-wrap">
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary uppercase">Product Code: {product.productCode || "Not assigned"}</span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground uppercase">Database ID: {product.id}</span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary uppercase">Product ID: {product.id}</span>
                               <span className="text-xs font-medium text-primary">₹{product.price}</span>
                               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${product.inStock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                                 {product.inStock ? 'IN STOCK' : 'OUT OF STOCK'}
