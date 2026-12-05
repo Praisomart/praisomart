@@ -84,8 +84,12 @@ if grep -q '^SPRING_DATASOURCE_URL=.' "$ENV_FILE"; then
   [[ "$DB_URL_ENV" == jdbc:h2:file:./data/paisomart_db* ]] || fail "Unexpected datasource URL; refusing to replace production."
 fi
 
-echo "Checking the currently running production API..."
-curl -fsS --max-time 10 http://127.0.0.1:8080/api/health >/dev/null
+echo "Checking whether the current production API is healthy..."
+if curl -fsS --max-time 5 http://127.0.0.1:8080/api/health >/dev/null 2>&1; then
+  echo "Current API is healthy."
+else
+  echo "Current API is unhealthy; continuing with the recovery build."
+fi
 
 echo "Building the coordinated production backend image..."
 docker build --pull -t "$IMAGE" .
