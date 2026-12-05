@@ -14,7 +14,7 @@ public class PopOffer {
     @Column(name = "title", nullable = false, length = 255)
     private String title;
 
-    @Column(name = "description", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "description", nullable = false, length = 10000)
     private String description;
 
     @Column(name = "image_url", length = 500)
