@@ -19,7 +19,7 @@ public class Category {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 10000)
     private String description;
 
     private String imageUrl;
