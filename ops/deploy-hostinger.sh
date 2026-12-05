@@ -27,7 +27,10 @@ rollback() {
   echo "Deployment failed. Attempting automatic rollback..."
 
   if [ "$RENAMED_OLD" -eq 1 ]; then
-    docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+    if docker container inspect "$CONTAINER" >/dev/null 2>&1; then
+      docker stop --time 20 "$CONTAINER" >/dev/null 2>&1 || true
+      docker rename "$CONTAINER" "$FAILED_CONTAINER" >/dev/null 2>&1 || docker rm -f "$CONTAINER" >/dev/null 2>&1
+    fi
     if docker container inspect "$OLD_CONTAINER" >/dev/null 2>&1; then
       docker rename "$OLD_CONTAINER" "$CONTAINER"
       docker start "$CONTAINER"
@@ -38,6 +41,7 @@ rollback() {
 
   cleanup
   echo "Rollback attempt finished. Previous container: $OLD_CONTAINER"
+  echo "Failed container retained for log inspection: $FAILED_CONTAINER"
   exit "$code"
 }
 trap rollback ERR
