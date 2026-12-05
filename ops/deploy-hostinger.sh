@@ -6,6 +6,7 @@ IMAGE="praisomart-backend:production"
 ENV_FILE="/root/praisomart-production.env"
 TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 OLD_CONTAINER="${CONTAINER}-previous-${TIMESTAMP}"
+FAILED_CONTAINER="${CONTAINER}-failed-${TIMESTAMP}"
 WORK_DIR="$(mktemp -d /tmp/praisomart-deploy.XXXXXX)"
 
 STOPPED_OLD=0
