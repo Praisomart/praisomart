@@ -57,9 +57,8 @@ public class ProductServiceAdmin {
         product.setCategory(category);
         product.setActive(true);
 
-        String requestedProductCode = normalizeProductCode(request.getProductCode());
-        validateProductCode(requestedProductCode, null);
-        product.setProductCode(requestedProductCode);
+        // The database-generated ID is the only product identifier.
+        product.setProductCode(null);
 
         //  4. Map Variants
         Set<ProductVariant> variants = new HashSet<>();
@@ -136,41 +135,11 @@ public class ProductServiceAdmin {
         product.setImages(images);
 
         // 6. Save
-        Product saved = productRepository.save(product);
-        if (saved.getProductCode() == null) {
-            saved.setProductCode(generateDefaultProductCode(saved.getId()));
-            productRepository.save(saved);
-        }
+        Product saved = productRepository.saveAndFlush(product);
+        saved.setProductCode(saved.getId().toString());
+        productRepository.saveAndFlush(saved);
 
         return saved.getId();
-    }
-
-    private String normalizeProductCode(String productCode) {
-        if (productCode == null || productCode.isBlank()) {
-            return null;
-        }
-        return productCode.trim().toUpperCase(java.util.Locale.ROOT);
-    }
-
-    private String generateDefaultProductCode(Long productId) {
-        String baseCode = "PM-" + productId;
-        String candidate = baseCode;
-        int suffix = 2;
-        while (productRepository.findByProductCodeIgnoreCase(candidate).isPresent()) {
-            candidate = baseCode + "-" + suffix++;
-        }
-        return candidate;
-    }
-
-    private void validateProductCode(String productCode, Long currentProductId) {
-        if (productCode == null) {
-            return;
-        }
-        productRepository.findByProductCodeIgnoreCase(productCode).ifPresent(existing -> {
-            if (currentProductId == null || !existing.getId().equals(currentProductId)) {
-                throw new BadRequestException("Product code already exists. Choose a different code.");
-            }
-        });
     }
 
     public void deleteProduct(Long id) {
@@ -234,14 +203,8 @@ public class ProductServiceAdmin {
         product.setColor(request.getColor());
         product.setCategory(category);
 
-        String requestedProductCode = normalizeProductCode(request.getProductCode());
-        if (requestedProductCode == null) {
-            requestedProductCode = product.getProductCode() != null
-                    ? product.getProductCode()
-                    : generateDefaultProductCode(product.getId());
-        }
-        validateProductCode(requestedProductCode, product.getId());
-        product.setProductCode(requestedProductCode);
+        // Keep the compatibility column equal to the authoritative database ID.
+        product.setProductCode(product.getId().toString());
 
         // Match and update existing variants in-place to avoid unique constraint violations
         if (request.getVariants() != null && !request.getVariants().isEmpty()) {
