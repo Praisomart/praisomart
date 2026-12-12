@@ -757,7 +757,7 @@ const Admin = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans">
       <Navbar />
-      <div className="flex-1 container mx-auto py-12 px-4 flex gap-8">
+      <div className="flex-1 container mx-auto py-4 sm:py-8 lg:py-12 px-3 sm:px-4 flex flex-col lg:flex-row gap-4 lg:gap-8">
         {/* Sidebar */}
         <div className="w-72 hidden lg:block space-y-2">
           <div className="p-6 mb-4">
@@ -840,15 +840,63 @@ const Admin = () => {
           </div>
         </div>
 
+        {/* Mobile admin navigation: desktop sidebar is intentionally hidden below lg. */}
+        <nav aria-label="Admin navigation" className="lg:hidden w-full rounded-2xl border bg-card p-2 shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 gap-2">
+            <button onClick={() => { setActiveTab("dashboard"); setEditingProduct(null); }} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "dashboard" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}>
+              <LayoutDashboard size={15} /> Dashboard
+            </button>
+            <button onClick={() => { setActiveTab("manage-products"); setEditingProduct(null); }} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "manage-products" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}>
+              <List size={15} /> Inventory
+            </button>
+            <button onClick={() => { setActiveTab("manage-categories"); setEditingProduct(null); }} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "manage-categories" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}>
+              <LayoutGrid size={15} /> Categories
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab("add-product");
+                setEditingProduct(null);
+                setProductData({
+                  name: "",
+                  productCode: "",
+                  description: "",
+                  color: "",
+                  categoryId: 1,
+                  variants: [{ attribute: "Standard", price: 0, stock: 10, color: "" }],
+                  coverImage: "",
+                  galleryImages: []
+                });
+              }}
+              className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "add-product" && !editingProduct ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}
+            >
+              <PackagePlus size={15} /> Add Product
+            </button>
+            <button onClick={() => setActiveTab("orders")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "orders" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}>
+              <ShoppingCart size={15} /> Orders
+            </button>
+            <button onClick={() => setActiveTab("users")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "users" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}>
+              <Users size={15} /> Customers
+            </button>
+            {currentUser?.role === "ADMIN" && (
+              <button onClick={() => setActiveTab("admin-management")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "admin-management" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}>
+                <ShieldCheck size={15} /> Admins
+              </button>
+            )}
+            <button onClick={() => setActiveTab("marketing")} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "marketing" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}>
+              <Tag size={15} /> Marketing
+            </button>
+          </div>
+        </nav>
+
         {/* Content */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <AnimatePresence mode="wait">
             <motion.div 
               key={activeTab + (editingProduct?.id || "")}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="bg-card border rounded-[2rem] p-8 shadow-sm min-h-[600px]"
+              className="bg-card border rounded-2xl sm:rounded-[2rem] p-3 sm:p-5 lg:p-8 shadow-sm min-h-[420px] sm:min-h-[600px] min-w-0"
             >
               {activeTab === "dashboard" && (
                 <div className="space-y-8">
@@ -959,7 +1007,7 @@ const Admin = () => {
                   </div>
                   
                   <form onSubmit={handleSubmit} className="space-y-10">
-                    <div className="grid grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                       <div className="space-y-3">
                         <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Display Name</label>
                         <input 
@@ -994,7 +1042,7 @@ const Admin = () => {
                       <p className="text-[11px] text-muted-foreground">Editable unique product identifier, saved in the database. Leave blank to generate PM-[database ID].</p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                       <div className="space-y-3">
                         <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Category Assignment</label>
                         <select 
@@ -1417,7 +1465,7 @@ const Admin = () => {
                     }}
                     className="mb-12 p-8 bg-primary/5 rounded-[2rem] border border-primary/10 space-y-6"
                   >
-                    <div className="grid grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <label className="text-[10px] font-bold text-muted-foreground ml-1">NAME</label>
                         <input 
@@ -1726,7 +1774,7 @@ const Admin = () => {
                           placeholder="Search customers..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          className="pl-9 pr-4 py-2 border rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary w-64 bg-background"
+                          className="pl-9 pr-4 py-2 border rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary w-full sm:w-64 bg-background"
                         />
                       </div>
                     </div>
@@ -1837,7 +1885,7 @@ const Admin = () => {
                         placeholder="Search administrators..."
                         value={adminSearchQuery}
                         onChange={(e) => setAdminSearchQuery(e.target.value)}
-                        className="pl-9 pr-4 py-2 border rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary w-64 bg-background"
+                        className="pl-9 pr-4 py-2 border rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-primary w-full sm:w-64 bg-background"
                       />
                     </div>
                   </div>
@@ -2317,7 +2365,7 @@ const Admin = () => {
                               />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <div>
                                 <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                                   Associated Coupon Code (Optional)
