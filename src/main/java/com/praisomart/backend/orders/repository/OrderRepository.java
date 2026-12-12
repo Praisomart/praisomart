@@ -14,6 +14,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByUserId(Long userId);
 
     java.util.Optional<Order> findByRazorpayPaymentId(String razorpayPaymentId);
+
+    @Query("SELECT o FROM Order o WHERE (:archived = true AND o.archived = true) OR (:archived = false AND (o.archived = false OR o.archived IS NULL)) ORDER BY o.createdAt DESC")
+    List<Order> findByArchiveState(@Param("archived") boolean archived);
     
     @Query("SELECT SUM(o.totalAmount) FROM Order o WHERE o.status = 'PAID' OR o.status = 'DELIVERED'")
     BigDecimal calculateTotalRevenue();
