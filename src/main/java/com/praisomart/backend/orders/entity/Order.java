@@ -37,6 +37,9 @@ public class Order {
 
     private String paymentMode; // "COD" or "ONLINE"
 
+    @Column(name = "is_archived")
+    private Boolean archived = false;
+
     private String couponCode;
 
     private BigDecimal discountAmount;
@@ -104,6 +107,10 @@ public class Order {
     public void setCourierService(String courierService) {
         this.courierService = courierService;
     }
+
+    public Boolean getArchived() { return archived; }
+
+    public void setArchived(Boolean archived) { this.archived = archived; }
 
     public String getPaymentMode() {
         return paymentMode;
