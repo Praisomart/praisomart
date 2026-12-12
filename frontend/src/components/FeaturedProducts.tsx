@@ -11,10 +11,10 @@ import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
 
 const mockProducts = [
-  { id: 1, name: "Kanchipuram Silk Saree", price: 4999, originalPrice: 6999, image: categorySarees, rating: 4.8, tag: "Bestseller" },
-  { id: 2, name: "Banarasi Wedding Saree", price: 7499, originalPrice: 9999, image: categorySarees, rating: 4.9, tag: "New" },
-  { id: 3, name: "Designer Ethnic Top", price: 1299, originalPrice: 1999, image: categoryTops, rating: 4.5, tag: "Trending" },
-  { id: 4, name: "Mysore Crepe Saree", price: 3499, originalPrice: 4999, image: categorySarees, rating: 4.7, tag: "Sale" },
+  { id: 1, name: "Kanchipuram Silk Saree", price: 4999, image: categorySarees, rating: 4.8, tag: "Bestseller" },
+  { id: 2, name: "Banarasi Wedding Saree", price: 7499, image: categorySarees, rating: 4.9, tag: "New" },
+  { id: 3, name: "Designer Ethnic Top", price: 1299, image: categoryTops, rating: 4.5, tag: "Trending" },
+  { id: 4, name: "Mysore Crepe Saree", price: 3499, image: categorySarees, rating: 4.7, tag: "Sale" },
 ];
 
 const FeaturedProducts = () => {
@@ -27,12 +27,11 @@ const FeaturedProducts = () => {
     id: p.id,
     name: p.name,
     price: p.price,
-    originalPrice: p.discountPrice || p.price * 1.3, // Mock original price if not provided
     image: (p.image || p.mainImage) ? resolveImageUrl(p.image || p.mainImage) : categorySarees,
     rating: p.rating || 4.5,
     tag: p.tag || (p.id % 2 === 0 ? "New" : "Bestseller"),
     defaultVariantId: p.defaultVariantId, // Set in the DTO
-  })) || mockProducts;
+  })) || [];
 
   const tagColors: Record<string, string> = {
     Bestseller: "bg-primary text-primary-foreground",
@@ -186,11 +185,7 @@ const FeaturedProducts = () => {
                   </h3>
                 </Link>
                 <div className="flex items-center gap-3">
-                  <span className="text-lg font-bold text-primary">₹{product.price.toLocaleString()}</span>
-                  <span className="text-sm text-muted-foreground line-through">₹{product.originalPrice.toLocaleString()}</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent/10 text-accent">
-                    {Math.round((1 - product.price / product.originalPrice) * 100)}% OFF
-                  </span>
+                  <span className="text-lg font-bold text-primary">₹{Number(product.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
                 </div>
               </div>
             </motion.div>
