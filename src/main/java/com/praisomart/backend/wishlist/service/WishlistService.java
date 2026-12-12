@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Comparator;
+import com.praisomart.backend.products.entity.ProductVariant;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class WishlistService {
@@ -86,6 +89,7 @@ public class WishlistService {
     }
 
     // ================= GET =================
+    @Transactional(readOnly = true)
     public List<WishlistResponseDTO> getWishlist(Long userId) {
 
         User user = getUser(userId);
@@ -126,14 +130,20 @@ public class WishlistService {
 
         Product product = item.getProduct();
 
-        Double price = 0.0;
+        List<ProductVariant> availableVariants = product.getVariants() == null
+                ? List.of()
+                : product.getVariants().stream()
+                    .filter(v -> !Boolean.FALSE.equals(v.getIsActive()))
+                    .filter(v -> v.getPrice() != null)
+                    .sorted(Comparator.comparing(ProductVariant::getPrice))
+                    .toList();
 
-        if (product.getVariants() != null && !product.getVariants().isEmpty()) {
-            price = product.getVariants().stream()
-                    .map(v -> v.getPrice().doubleValue())
-                    .min(Double::compareTo)
-                    .orElse(0.0);
-        }
+        ProductVariant defaultVariant = availableVariants.stream()
+                .filter(v -> v.getStock() != null && v.getStock() > 0)
+                .findFirst()
+                .orElse(availableVariants.stream().findFirst().orElse(null));
+
+        Double price = defaultVariant == null ? 0.0 : defaultVariant.getPrice().doubleValue();
 
         WishlistResponseDTO dto = new WishlistResponseDTO(
                 item.getId(),
@@ -145,8 +155,8 @@ public class WishlistService {
                 item.getIsActive()
         );
 
-        if (product.getVariants() != null && !product.getVariants().isEmpty()) {
-            dto.setDefaultVariantId(product.getVariants().iterator().next().getId());
+        if (defaultVariant != null) {
+            dto.setDefaultVariantId(defaultVariant.getId());
         }
 
         return dto;
