@@ -62,7 +62,6 @@ const AllProducts = () => {
       id: p.id,
       name: p.name,
       price: p.price,
-      originalPrice: p.discountPrice || Math.round(p.price * 1.3),
       image: p.image || p.mainImage ? resolveImageUrl(p.image || p.mainImage) : categorySarees,
       rating: p.rating || 4.5,
       color: p.color || "",
@@ -532,12 +531,8 @@ const AllProducts = () => {
                       <Link to={`/product/${product.id}`}>
                         <h3 className="font-display text-base font-semibold text-foreground mb-2 line-clamp-1 group-hover:text-primary transition-colors">{product.name}</h3>
                       </Link>
-                      <div className="flex items-center gap-3">
-                        <span className="text-lg font-bold text-primary">₹{product.price.toLocaleString()}</span>
-                        <span className="text-sm text-muted-foreground line-through">₹{product.originalPrice.toLocaleString()}</span>
-                        <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-md ml-auto">
-                          {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF
-                        </span>
+                      <div className="flex items-center">
+                        <span className="text-lg font-bold text-primary">₹{Number(product.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
                       </div>
                     </div>
                   </motion.div>
