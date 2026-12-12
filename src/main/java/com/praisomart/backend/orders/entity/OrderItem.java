@@ -29,7 +29,13 @@ public class OrderItem {
 
     private BigDecimal price; // Price at the time of purchase
 
-    private String attribute; // e.g. "Green", "M"
+    private String attribute; // size or style
+
+    private String color; // selected colour variant at purchase time
+
+    public String getColor() { return color; }
+
+    public void setColor(String color) { this.color = color; }
 
     public String getAttribute() {
         return attribute;
