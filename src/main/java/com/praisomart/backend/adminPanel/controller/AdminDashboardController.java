@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -43,8 +44,81 @@ public class AdminDashboardController {
     }
 
     @GetMapping("/recent-orders")
-    public ResponseEntity<List<Order>> getRecentOrders() {
-        return ResponseEntity.ok(orderRepository.findAll());
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<Map<String, Object>>> getRecentOrders(
+            @RequestParam(defaultValue = "false") boolean archived) {
+        List<Map<String, Object>> response = orderRepository.findByArchiveState(archived)
+                .stream()
+                .map(this::toOrderSummary)
+                .collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(response);
+    }
+
+    private Map<String, Object> toOrderSummary(Order order) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", order.getId());
+        map.put("createdAt", order.getCreatedAt());
+        map.put("totalAmount", order.getTotalAmount());
+        map.put("paymentMode", order.getPaymentMode());
+        map.put("status", order.getStatus());
+        map.put("trackingNumber", order.getTrackingNumber());
+        map.put("courierService", order.getCourierService());
+        map.put("archived", Boolean.TRUE.equals(order.getArchived()));
+
+        if (order.getUser() != null) {
+            Map<String, Object> customer = new HashMap<>();
+            customer.put("id", order.getUser().getId());
+            customer.put("name", order.getUser().getName());
+            customer.put("email", order.getUser().getEmail());
+            customer.put("phoneNumber", order.getUser().getPhoneNumber());
+            map.put("user", customer);
+        }
+
+        List<Map<String, Object>> items = new java.util.ArrayList<>();
+        if (order.getItems() != null) {
+            for (com.praisomart.backend.orders.entity.OrderItem item : order.getItems()) {
+                Map<String, Object> itemMap = new HashMap<>();
+                itemMap.put("productId", item.getProduct() == null ? null : item.getProduct().getId());
+                itemMap.put("productName", item.getProduct() == null ? "Product" : item.getProduct().getName());
+                itemMap.put("quantity", item.getQuantity());
+                itemMap.put("price", item.getPrice());
+                itemMap.put("attribute", item.getAttribute());
+                itemMap.put("color", item.getColor());
+                items.add(itemMap);
+            }
+        }
+        map.put("items", items);
+        return map;
+    }
+
+    @PatchMapping("/orders/{orderId}/archive")
+    public ResponseEntity<?> archiveOrder(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new com.praisomart.backend.exception.ResourceNotFoundException("Order not found"));
+        order.setArchived(true);
+        orderRepository.save(order);
+        return ResponseEntity.ok(Map.of("success", true, "archived", true));
+    }
+
+    @PatchMapping("/orders/{orderId}/restore")
+    public ResponseEntity<?> restoreOrder(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new com.praisomart.backend.exception.ResourceNotFoundException("Order not found"));
+        order.setArchived(false);
+        orderRepository.save(order);
+        return ResponseEntity.ok(Map.of("success", true, "archived", false));
+    }
+
+    @DeleteMapping("/orders/{orderId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<?> deleteArchivedOrder(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new com.praisomart.backend.exception.ResourceNotFoundException("Order not found"));
+        if (!Boolean.TRUE.equals(order.getArchived())) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Only archived orders can be deleted."));
+        }
+        orderRepository.delete(order);
+        return ResponseEntity.ok(Map.of("success", true));
     }
 
     @GetMapping("/admins")
@@ -195,7 +269,8 @@ public class AdminDashboardController {
     }
 
     @PutMapping("/orders/{orderId}/tracking")
-    public ResponseEntity<Order> updateTracking(
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateTracking(
             @PathVariable Long orderId,
             @RequestBody TrackingRequest request) {
         
@@ -213,7 +288,8 @@ public class AdminDashboardController {
         }
         order.setUpdatedAt(java.time.LocalDateTime.now());
         
-        return ResponseEntity.ok(orderRepository.save(order));
+        Order saved = orderRepository.save(order);
+        return ResponseEntity.ok(toOrderSummary(saved));
     }
 
     public static class TrackingRequest {
