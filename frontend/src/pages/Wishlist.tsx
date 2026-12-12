@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Heart, Trash2, ShoppingBag } from "lucide-react";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { useCart } from "@/hooks/use-cart";
+import { resolveImageUrl } from "@/lib/image-url";
 import { motion, AnimatePresence } from "framer-motion";
 
 const Wishlist = () => {
@@ -59,9 +60,14 @@ const Wishlist = () => {
                   </button>
                   
                   <Link to={`/product/${item.productId}`} className="block aspect-[3/4] overflow-hidden">
-                    <img 
-                      src={item.imageUrl || "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80"} 
-                      alt={item.productName} 
+                    <img
+                      src={resolveImageUrl(item.imageUrl) || "/placeholder.svg"}
+                      alt={item.productName}
+                      loading="lazy"
+                      onError={(event) => {
+                        const image = event.currentTarget;
+                        if (!image.src.endsWith("/placeholder.svg")) image.src = "/placeholder.svg";
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </Link>
