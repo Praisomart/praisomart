@@ -36,6 +36,7 @@ public class CartService {
     }
 
     // Fetch Cart of Logged-in User
+    @Transactional
     public CartResponseDTO getCart(Long userId) {
 
         Cart cart = cartRepository.findByUserIdAndIsActiveTrue(userId)
@@ -113,10 +114,21 @@ public class CartService {
 
             dto.setImageUrl(imageUrl);
             dto.setQuantity(item.getQuantity());
-            dto.setPrice(item.getPrice());
+            dto.setAttribute(variant.getAttribute());
+            dto.setColor(variant.getColor());
+
+            BigDecimal currentPrice = variant.getPrice();
+            if (currentPrice == null) {
+                throw new BadRequestException("Price not available for " + product.getName());
+            }
+            if (item.getPrice() == null || item.getPrice().compareTo(currentPrice) != 0) {
+                item.setPrice(currentPrice);
+                cartItemRepository.save(item);
+            }
+            dto.setPrice(currentPrice);
 
             BigDecimal itemTotal =
-                    item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+                    currentPrice.multiply(BigDecimal.valueOf(item.getQuantity()));
 
             dto.setTotalPrice(itemTotal);
 
@@ -180,6 +192,8 @@ public class CartService {
             cartItem.setIsActive(true);
         }
 
+        // Refresh the stored cart price whenever the item is added again.
+        cartItem.setPrice(variant.getPrice());
         cartItemRepository.save(cartItem);
 
         cart.setUpdatedAt(LocalDateTime.now());
@@ -226,10 +240,11 @@ public class CartService {
         }
 
         cartItem.setQuantity(finalQty);
+        cartItem.setPrice(variant.getPrice());
         cartItemRepository.save(cartItem);
 
         BigDecimal itemTotal =
-                cartItem.getPrice().multiply(BigDecimal.valueOf(finalQty));
+                variant.getPrice().multiply(BigDecimal.valueOf(finalQty));
 
         cart.setUpdatedAt(LocalDateTime.now());
         cartRepository.save(cart);
