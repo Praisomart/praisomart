@@ -149,8 +149,8 @@ const ProductDetail = () => {
       navigate("/signin");
       return;
     }
-    const variant = selectedColor 
-      ? productData.variants?.find((v: any) => v.color === selectedColor)
+    const variant = selectedColor
+      ? productData.variants?.find((v: any) => v.color?.trim().toLowerCase() === selectedColor.trim().toLowerCase())
       : productData.variants?.[0];
 
     const variantId = variant?.id;
@@ -254,7 +254,7 @@ const ProductDetail = () => {
             </div>
             
             <div className="flex items-end gap-4 mb-8">
-              <span className="text-4xl font-bold text-foreground">₹{productData.price?.toLocaleString()}</span>
+              <span className="text-4xl font-bold text-foreground">₹{(currentVariant?.price ?? productData.price)?.toLocaleString("en-IN")}</span>
               {productData.discountPrice && (
                 <span className="text-xl text-muted-foreground line-through mb-1">₹{productData.discountPrice.toLocaleString()}</span>
               )}
@@ -293,7 +293,7 @@ const ProductDetail = () => {
             <div className="mb-8 p-4 bg-secondary/10 rounded-2xl border border-dashed">
                <div className="flex justify-between items-center text-sm">
                  <span className="text-muted-foreground font-medium">Selected Variant:</span>
-                 <span className="font-bold">{currentVariant?.size || currentVariant?.attribute || "Standard"}</span>
+                 <span className="font-bold">{[currentVariant?.attribute, currentVariant?.color].filter(Boolean).join(" · ") || "Standard"}</span>
                </div>
                <div className="flex justify-between items-center text-sm mt-1">
                  <span className="text-muted-foreground font-medium">Availability:</span>
