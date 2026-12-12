@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Instagram, Facebook, Twitter, Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
+import { Instagram, Youtube, Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 
 const Footer = () => {
   return (
@@ -28,17 +28,30 @@ const Footer = () => {
               Where Elegance Meets Tradition. Curating the finest Indian ethnic wear since 2020.
             </p>
             <div className="flex gap-3">
-              {[Instagram, Facebook, Twitter].map((Icon, i) => (
-                <motion.a
-                  key={i}
-                  href="#"
-                  className="w-10 h-10 rounded-full border border-primary-foreground/15 flex items-center justify-center hover:bg-gold hover:border-gold hover:text-gold-foreground transition-all duration-300"
-                  whileHover={{ scale: 1.15, y: -2 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <Icon size={16} />
-                </motion.a>
-              ))}
+              <motion.a
+                href="https://www.instagram.com/prais_omart/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Praisomart on Instagram"
+                title="Instagram"
+                className="w-10 h-10 rounded-full border border-primary-foreground/15 flex items-center justify-center hover:bg-gold hover:border-gold hover:text-gold-foreground transition-all duration-300"
+                whileHover={{ scale: 1.15, y: -2 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                <Instagram size={16} />
+              </motion.a>
+              <motion.a
+                href="https://www.youtube.com/@Praisomart_07"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Subscribe to Praisomart on YouTube"
+                title="YouTube"
+                className="w-10 h-10 rounded-full border border-primary-foreground/15 flex items-center justify-center hover:bg-gold hover:border-gold hover:text-gold-foreground transition-all duration-300"
+                whileHover={{ scale: 1.15, y: -2 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                <Youtube size={16} />
+              </motion.a>
             </div>
           </motion.div>
 
