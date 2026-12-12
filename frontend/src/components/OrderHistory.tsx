@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api";
 type OrderItem = {
   productName: string | null;
   attribute: string | null;
+  color?: string | null;
   quantity: number;
   price: number;
 };
@@ -133,7 +134,7 @@ const OrderHistory = () => {
                 <div>
                   <p className="font-medium">{item.productName ?? "Product"}</p>
                   <p className="text-muted-foreground">
-                    {item.attribute ? `${item.attribute} · ` : ""}Qty {item.quantity}
+                    {[item.attribute, item.color].filter(Boolean).join(" · ")}{item.attribute || item.color ? " · " : ""}Qty {item.quantity}
                   </p>
                 </div>
                 <p className="font-medium whitespace-nowrap">
