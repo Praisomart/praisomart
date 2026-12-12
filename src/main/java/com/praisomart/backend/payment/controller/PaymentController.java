@@ -1,6 +1,8 @@
 package com.praisomart.backend.payment.controller;
 
 import com.praisomart.backend.auth.security.CustomerUserDetails;
+import com.praisomart.backend.cart.entity.Cart;
+import com.praisomart.backend.cart.repository.CartRepository;
 import com.praisomart.backend.checkout.dto.CheckoutResponseDTO;
 import com.praisomart.backend.checkout.service.CheckoutService;
 import com.praisomart.backend.exception.BadRequestException;
@@ -30,6 +32,9 @@ public class PaymentController {
     private CheckoutService checkoutService;
 
     @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
     private CouponRepository couponRepository;
 
     @Autowired
@@ -42,14 +47,15 @@ public class PaymentController {
         if (userDetails == null) {
             return ResponseEntity.status(401).body("{\"message\":\"Please sign in before payment.\"}");
         }
-        if (request.getCartId() == null) {
-            throw new BadRequestException("Cart reference is required.");
-        }
+        // Resolve the active cart from the authenticated session. This also
+        // supports already-open browser tabs running a slightly older frontend.
+        Cart activeCart = cartRepository.findByUserIdAndIsActiveTrue(userDetails.getUserId())
+                .orElseThrow(() -> new BadRequestException("Your cart is empty or has expired. Please refresh it."));
 
         // Never trust a total calculated in the browser. Recalculate from the
         // authenticated user's current cart and the current variant prices.
         CheckoutResponseDTO checkout = checkoutService.getCheckout(
-                request.getCartId(), userDetails.getUserId());
+                activeCart.getId(), userDetails.getUserId());
         BigDecimal payableAmount = checkout.getTotalAmount();
 
         String couponCode = request.getCouponCode();
