@@ -12,6 +12,8 @@ import java.util.List;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByUserId(Long userId);
+
+    java.util.Optional<Order> findByRazorpayPaymentId(String razorpayPaymentId);
     
     @Query("SELECT SUM(o.totalAmount) FROM Order o WHERE o.status = 'PAID' OR o.status = 'DELIVERED'")
     BigDecimal calculateTotalRevenue();
