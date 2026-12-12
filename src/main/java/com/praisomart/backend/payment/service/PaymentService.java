@@ -83,8 +83,8 @@ public class PaymentService {
         if (paidAmount != expectedAmountInPaise || !"INR".equalsIgnoreCase(currency)) {
             throw new IllegalArgumentException("The payment amount does not match the current order total.");
         }
-        if (!"captured".equals(status) && !"authorized".equals(status)) {
-            throw new IllegalArgumentException("Razorpay has not confirmed a successful payment.");
+        if (!"captured".equals(status)) {
+            throw new IllegalArgumentException("Razorpay has not captured this payment yet. No order was placed.");
         }
         return status;
     }
