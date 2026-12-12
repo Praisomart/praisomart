@@ -11,6 +11,7 @@ import { apiFetch } from "@/lib/api";
 import { resolveImageUrl } from "@/lib/image-url";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
 
 declare global {
   interface Window {
@@ -21,6 +22,7 @@ declare global {
 const Cart = () => {
   const { data: cartData, isLoading, updateQuantity, removeFromCart, refetch } = useCart();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   // Checkout flow states
   const [showCheckout, setShowCheckout] = useState(false);
@@ -126,7 +128,6 @@ const Cart = () => {
   };
 
   const handlePlaceOrder = async () => {
-    if (!cartData || cartData.items.length === 0) return;
     if (!selectedAddressId) {
       toast.error("Please select a shipping address");
       return;
@@ -135,12 +136,15 @@ const Cart = () => {
     setIsPlacingOrder(true);
 
     try {
-      const subtotal = cartData.totalAmount || 0;
-      const discount = appliedCoupon ? (subtotal * appliedCoupon.discountPercentage) / 100 : 0;
-      const amountInRupees = subtotal - discount;
+      // Refresh before payment so an admin price update is reflected immediately.
+      const refreshed = await refetch();
+      const activeCart = refreshed.data ?? cartData;
+      if (!activeCart || !activeCart.items?.length || !activeCart.cartId) {
+        toast.error("Your cart is empty. Add an item before checkout.");
+        return;
+      }
 
       if (paymentMode === "COD") {
-        // 🔹 Place COD Order directly
         await apiFetch("/orders/place", {
           method: "POST",
           body: JSON.stringify({
@@ -149,70 +153,90 @@ const Cart = () => {
           })
         });
 
-        toast.success("Order Placed Successfully via Cash on Delivery!");
+        toast.success("Order placed successfully via Cash on Delivery!");
         setShowCheckout(false);
         setAppliedCoupon(null);
         setCouponInput("");
-        refetch(); // Reload cart (will be empty)
-        navigate("/profile"); // Redirect to profile to see order history
-      } else {
-        // 🔹 Online Payment via Razorpay
-        // Public Razorpay Live Key ID. The Key Secret remains backend-only.
-        const publicKeyId = "rzp_live_U6pMrePcebZRve";
-
-        // Create the Razorpay order on the backend.
-        const orderData = await apiFetch("/payment/create-order", {
-          method: "POST",
-          body: JSON.stringify({
-            amount: amountInRupees,
-            currency: "INR",
-            receipt: `rcpt_${Date.now()}`
-          })
-        });
-
-        const options = {
-          key: publicKeyId,
-          amount: Math.round(amountInRupees * 100), // Razorpay expects paise here
-          currency: "INR",
-          name: "Praisomart",
-          description: "Purchase from Praisomart",
-          order_id: orderData.id,
-          handler: async function (response: any) {
-            try {
-              // 2. Persist ONLINE order on backend
-              await apiFetch("/orders/place", {
-                method: "POST",
-                body: JSON.stringify({
-                  paymentMode: "ONLINE",
-                  razorpayOrderId: response.razorpay_order_id,
-                  razorpayPaymentId: response.razorpay_payment_id,
-                  couponCode: appliedCoupon?.code || undefined
-                })
-              });
-
-              toast.success("Payment Successful! Order Placed Successfully.");
-              setShowCheckout(false);
-              setAppliedCoupon(null);
-              setCouponInput("");
-              refetch(); // Reload cart
-              navigate("/profile");
-            } catch (err: any) {
-              toast.error("Payment succeeded, but failed to record order: " + err.message);
-            }
-          },
-          prefill: {
-            name: "Customer Name",
-            email: "customer@example.com",
-            contact: "9999999999"
-          },
-          theme: {
-            color: "#0B3D2E"
-          }
-        };
-
-        const rzp1 = new window.Razorpay(options);
-        rzp1.open();
+        await refetch();
+        navigate("/profile");
+        return;
       }
+
+      // The server recalculates the payable amount from current variant prices
+      // and validates the coupon; never send a browser-calculated payment total.
+      const orderData = await apiFetch("/payment/create-order", {
+        method: "POST",
+        body: JSON.stringify({
+          cartId: activeCart.cartId,
+          couponCode: appliedCoupon?.code || undefined,
+          currency: "INR",
+          receipt: `praisomart-${Date.now()}`
+        })
+      });
+
+      if (!orderData?.id || !orderData?.amount) {
+        throw new Error("Payment provider did not return a valid order reference.");
+      }
+
+      const selectedAddress = addresses.find((address: any) => address.id === selectedAddressId);
+      const rawPhone = String(selectedAddress?.phoneNumber || "").trim();
+      const phoneDigits = rawPhone.replace(/\D/g, "");
+      const prefilledContact = phoneDigits.length === 10
+        ? `+91${phoneDigits}`
+        : phoneDigits.length > 0
+          ? `+${phoneDigits}`
+          : undefined;
+
+      const options = {
+        key: "rzp_live_U6pMrePcebZRve",
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "Praisomart",
+        description: "Purchase from Praisomart",
+        order_id: orderData.id,
+        handler: async function (response: any) {
+          try {
+            await apiFetch("/orders/place", {
+              method: "POST",
+              body: JSON.stringify({
+                paymentMode: "ONLINE",
+                razorpayOrderId: orderData.id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+                couponCode: appliedCoupon?.code || undefined
+              })
+            });
+
+            toast.success("Payment verified and order placed successfully.");
+            setShowCheckout(false);
+            setAppliedCoupon(null);
+            setCouponInput("");
+            await refetch();
+            navigate("/profile");
+          } catch (err: any) {
+            toast.error(
+              "Payment was completed but order confirmation failed. Do not pay again. Save your payment ID and contact support: " +
+              (response.razorpay_payment_id || "not returned") +
+              ". " + (err.message || "Order confirmation failed.")
+            );
+          }
+        },
+        prefill: {
+          name: selectedAddress?.fullName || user?.name || undefined,
+          email: user?.email || undefined,
+          contact: prefilledContact
+        },
+        theme: {
+          color: "#0B3D2E"
+        }
+      };
+
+      const razorpayCheckout = new window.Razorpay(options);
+      razorpayCheckout.on("payment.failed", (event: any) => {
+        const description = event?.error?.description || "Payment was not completed.";
+        toast.error(description);
+      });
+      razorpayCheckout.open();
     } catch (error: any) {
       toast.error(error.message || "Checkout failed");
     } finally {
@@ -288,7 +312,7 @@ const Cart = () => {
                           </button>
                         </div>
                         <p className="text-sm text-muted-foreground mb-4">
-                          Size/Variant: {item.size || item.attribute || 'Standard'}
+                          Variant: {[item.attribute, item.color].filter(Boolean).join(" · ") || item.size || "Standard"}
                         </p>
                         <p className="text-xs text-muted-foreground mb-2">Product ID: {item.productId}</p>
                       </div>
@@ -309,7 +333,7 @@ const Cart = () => {
                             <Plus size={14} />
                           </button>
                         </div>
-                        <p className="font-bold text-lg">₹{(item.price * item.quantity).toLocaleString()}</p>
+                        <p className="font-bold text-lg">₹{(Number(item.price) * item.quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</p>
                       </div>
                     </div>
                   </motion.div>
@@ -325,7 +349,7 @@ const Cart = () => {
                 <div className="space-y-4 mb-6">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span>₹{(cartData.totalAmount || 0).toLocaleString()}</span>
+                    <span>₹{Number(cartData.totalAmount || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
                   </div>
                   {appliedCoupon && (
                     <div className="flex justify-between text-emerald font-semibold">
