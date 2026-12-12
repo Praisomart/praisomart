@@ -15,9 +15,12 @@ import com.praisomart.backend.orders.entity.Order;
 import com.praisomart.backend.orders.entity.OrderItem;
 import com.praisomart.backend.orders.repository.OrderRepository;
 import com.praisomart.backend.payment.service.PaymentService;
+import com.praisomart.backend.auth.service.EmailService;
 import com.praisomart.backend.products.entity.ProductVariant;
 import com.praisomart.backend.products.repository.ProductVariantRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -57,6 +60,9 @@ public class OrderController {
 
     @Autowired
     private PaymentService paymentService;
+
+    @Autowired
+    private EmailService emailService;
 
     @PostMapping("/place")
     @Transactional
@@ -199,6 +205,41 @@ public class OrderController {
         }
 
         Order savedOrder = orderRepository.saveAndFlush(order);
+
+        // Build immutable email data while the JPA transaction is still open,
+        // then dispatch only after the database has committed successfully.
+        List<EmailService.OrderEmailLine> emailLines = savedOrder.getItems().stream()
+                .map(item -> new EmailService.OrderEmailLine(
+                        item.getProduct() == null ? "Product" : item.getProduct().getName(),
+                        item.getQuantity(),
+                        item.getAttribute(),
+                        item.getColor(),
+                        item.getPrice()
+                ))
+                .toList();
+        String customerEmail = user.getEmail();
+        String customerName = user.getName();
+        Long confirmedOrderId = savedOrder.getId();
+        String confirmedPaymentMode = savedOrder.getPaymentMode();
+        String confirmedStatus = savedOrder.getStatus();
+        BigDecimal confirmedTotal = savedOrder.getTotalAmount();
+        BigDecimal confirmedDiscount = savedOrder.getDiscountAmount();
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                emailService.sendOrderConfirmation(
+                        customerEmail,
+                        customerName,
+                        confirmedOrderId,
+                        confirmedPaymentMode,
+                        confirmedStatus,
+                        confirmedTotal,
+                        confirmedDiscount,
+                        emailLines
+                );
+            }
+        });
 
         cart.setIsActive(false);
         cartRepository.save(cart);
