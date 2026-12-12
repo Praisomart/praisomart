@@ -40,7 +40,7 @@ spring:
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME:}
+    username: ${MAIL_USERNAME:praisomart.w@gmail.com}
     password: ${MAIL_PASSWORD:}
     properties:
       mail:
@@ -63,3 +63,9 @@ logging:
   level:
     com.praisomart.backend: DEBUG
     org.springframework.security: INFO
+
+app:
+  mail:
+    # Use the same Gmail account whose App Password is stored in MAIL_PASSWORD.
+    from: ${MAIL_USERNAME:praisomart.w@gmail.com}
+    order-copy: ${ORDER_NOTIFICATION_EMAIL:praisomart.w@gmail.com}
