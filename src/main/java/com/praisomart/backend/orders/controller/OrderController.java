@@ -168,13 +168,13 @@ public class OrderController {
             order.setRazorpayOrderId(request.getRazorpayOrderId());
             order.setRazorpayPaymentId(request.getRazorpayPaymentId());
             try {
-                String paymentStatus = paymentService.verifySuccessfulPayment(
+                paymentService.verifySuccessfulPayment(
                         request.getRazorpayOrderId(),
                         request.getRazorpayPaymentId(),
                         request.getRazorpaySignature(),
                         totalAmount
                 );
-                order.setStatus("captured".equalsIgnoreCase(paymentStatus) ? "PAID" : "PENDING");
+                order.setStatus("PAID");
             } catch (Exception ex) {
                 throw new BadRequestException(ex.getMessage() == null
                         ? "Payment verification failed. Contact support before retrying payment."
