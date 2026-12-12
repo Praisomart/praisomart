@@ -8,6 +8,8 @@ public class CartItemResponseDTO {
     private Long productId;
     private Long productVariantId;
     private String productName;
+    private String attribute;
+    private String color;
     private String imageUrl;
     private int quantity;
     private BigDecimal price;
@@ -67,6 +69,12 @@ public class CartItemResponseDTO {
     public void setProductId(Long productId) {
         this.productId = productId;
     }
+
+    public String getAttribute() { return attribute; }
+    public void setAttribute(String attribute) { this.attribute = attribute; }
+
+    public String getColor() { return color; }
+    public void setColor(String color) { this.color = color; }
 
     public String getProductName() {
         return productName;
