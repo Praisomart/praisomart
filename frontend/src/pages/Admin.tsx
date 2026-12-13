@@ -111,7 +111,7 @@ const ImageInputSelector = ({
 
   return (
     <div className="space-y-2">
-      <div className="flex justify-between items-center mb-1">
+      <div className="hidden sm:flex justify-between items-center mb-1">
         <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {label}
         </label>
@@ -133,6 +133,7 @@ const ImageInputSelector = ({
         </div>
       </div>
 
+      <div className="hidden sm:block">
       {mode === "url" ? (
         <div className="space-y-2">
           <input
@@ -193,6 +194,15 @@ const ImageInputSelector = ({
           </div>
         </div>
       )}
+      </div>
+      <div className="sm:hidden rounded-xl border bg-secondary/20 p-3 space-y-2">
+        {value ? (
+          <img src={resolveImageUrl(value)} alt={label + " preview"} className="w-full max-h-40 object-contain rounded-lg bg-background" />
+        ) : (
+          <p className="text-xs text-muted-foreground">No image selected.</p>
+        )}
+        <p className="text-xs text-muted-foreground">Image uploads and image changes are laptop-only. Other admin fields remain editable on this phone.</p>
+      </div>
     </div>
   );
 };
@@ -842,7 +852,7 @@ const Admin = () => {
 
         {/* Mobile admin navigation: desktop sidebar is intentionally hidden below lg. */}
         <nav aria-label="Admin navigation" className="lg:hidden w-full rounded-2xl border bg-card p-2 shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <button onClick={() => { setActiveTab("dashboard"); setEditingProduct(null); }} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold ${activeTab === "dashboard" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground"}`}>
               <LayoutDashboard size={15} /> Dashboard
             </button>
@@ -896,7 +906,7 @@ const Admin = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="bg-card border rounded-2xl sm:rounded-[2rem] p-3 sm:p-5 lg:p-8 shadow-sm min-h-[420px] sm:min-h-[600px] min-w-0"
+              className="bg-card border rounded-2xl sm:rounded-[2rem] p-3 sm:p-5 lg:p-8 shadow-sm min-h-[420px] sm:min-h-[600px] min-w-0 overflow-hidden"
             >
               {activeTab === "dashboard" && (
                 <div className="space-y-8">
@@ -1070,9 +1080,9 @@ const Admin = () => {
 
                     <div className="space-y-6">
                       <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block">Inventory Variants</label>
-                      <div className="bg-secondary/20 p-6 rounded-[2rem] space-y-4">
+                      <div className="bg-secondary/20 p-3 sm:p-5 lg:p-6 rounded-2xl sm:rounded-[2rem] space-y-4">
                         {productData.variants.map((v, i) => (
-                          <div key={i} className="grid grid-cols-4 gap-4 items-end">
+                          <div key={i} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 items-end">
                             <div className="space-y-1">
                               <span className="text-[10px] font-bold text-muted-foreground ml-2">SIZE/TYPE</span>
                               <input 
@@ -1144,79 +1154,97 @@ const Admin = () => {
                       <p className="text-[11px] text-muted-foreground -mt-2">
                         This is the main hero image shown on cards & listings. Only one cover image per product.
                       </p>
-                      <div className="flex gap-6 items-start">
-                        <div 
-                          className={`w-56 aspect-[3/4] rounded-3xl border-2 border-dashed flex flex-col items-center justify-center relative overflow-hidden transition-all cursor-pointer group ${productData.coverImage ? 'border-solid border-primary' : 'border-muted hover:border-primary/50 bg-secondary/10'}`}
-                          onDragOver={(e) => e.preventDefault()}
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            const file = e.dataTransfer.files[0];
-                            if (file) handleCoverImageDrop(file);
-                          }}
-                          onClick={() => document.getElementById('cover-upload')?.click()}
-                        >
-                          {productData.coverImage ? (
-                            <>
-                              <img src={resolveImageUrl(productData.coverImage)} className="w-full h-full object-cover" />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <Upload size={24} className="text-white" />
-                                <span className="text-white text-xs font-bold ml-2">Replace</span>
+                      <div className="space-y-3">
+                        <div className="hidden sm:flex gap-6 items-start">
+                          <div
+                            className={`w-56 shrink-0 aspect-[3/4] rounded-3xl border-2 border-dashed flex flex-col items-center justify-center relative overflow-hidden transition-all cursor-pointer group ${productData.coverImage ? 'border-solid border-primary' : 'border-muted hover:border-primary/50 bg-secondary/10'}`}
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              const file = e.dataTransfer.files[0];
+                              if (file) handleCoverImageDrop(file);
+                            }}
+                            onClick={() => document.getElementById('cover-upload')?.click()}
+                          >
+                            {productData.coverImage ? (
+                              <>
+                                <img src={resolveImageUrl(productData.coverImage)} className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                  <Upload size={24} className="text-white" />
+                                  <span className="text-white text-xs font-bold ml-2">Replace</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setProductData(prev => ({ ...prev, coverImage: "" })); }}
+                                  className="absolute top-2 right-2 w-7 h-7 rounded-full bg-destructive text-white flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-10"
+                                >
+                                  <X size={12} />
+                                </button>
+                                <div className="absolute bottom-2 left-2 px-3 py-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full shadow-lg tracking-wider">
+                                  COVER
+                                </div>
+                              </>
+                            ) : (
+                              <div className="flex flex-col items-center gap-3 p-6 text-center">
+                                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                  <Upload size={24} />
+                                </div>
+                                <p className="text-[11px] font-bold text-muted-foreground leading-tight">Drag & drop<br/>or click to upload</p>
+                                <p className="text-[9px] text-muted-foreground">PNG, JPG, WebP</p>
                               </div>
-                              <button 
-                                type="button"
-                                onClick={(e) => { e.stopPropagation(); setProductData(prev => ({ ...prev, coverImage: "" })); }}
-                                className="absolute top-2 right-2 w-7 h-7 rounded-full bg-destructive text-white flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-10"
-                              >
-                                <X size={12} />
-                              </button>
-                              <div className="absolute bottom-2 left-2 px-3 py-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full shadow-lg tracking-wider">
-                                COVER
-                              </div>
-                            </>
-                          ) : (
-                            <div className="flex flex-col items-center gap-3 p-6 text-center">
-                              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                <Upload size={24} />
-                              </div>
-                              <p className="text-[11px] font-bold text-muted-foreground leading-tight">Drag & drop<br/>or click to upload</p>
-                              <p className="text-[9px] text-muted-foreground">PNG, JPG, WebP</p>
-                            </div>
-                          )}
-                          <input id="cover-upload" type="file" className="hidden" accept="image/*" onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) handleCoverImageDrop(file);
-                          }} />
-                        </div>
-                        <div className="flex-1 space-y-3">
-                          <input 
-                            placeholder="Or paste cover image URL here..."
-                            className="w-full px-5 py-4 rounded-2xl border bg-background text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                            value={productData.coverImage}
-                            onChange={e => setProductData(prev => ({ ...prev, coverImage: e.target.value }))}
-                          />
-                          <p className="text-[10px] font-bold text-muted-foreground">QUICK PRESETS:</p>
-                          <div className="flex gap-3">
-                            {[
-                              { name: "Kanchipuram", path: "/images/products/kanchi.png" },
-                              { name: "Banarasi", path: "/images/products/banarasi.png" },
-                            ].map(preset => (
-                              <button
-                                key={preset.path}
-                                type="button"
-                                onClick={() => setProductData(prev => ({ ...prev, coverImage: preset.path }))}
-                                className={`w-16 h-16 rounded-xl overflow-hidden border-2 transition-all hover:scale-105 ${productData.coverImage === preset.path ? 'border-primary shadow-md' : 'border-transparent opacity-60 hover:opacity-100'}`}
-                              >
-                                <img src={preset.path} className="w-full h-full object-cover" alt={preset.name} />
-                              </button>
-                            ))}
+                            )}
+                            <input id="cover-upload" type="file" className="hidden" accept="image/*" onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleCoverImageDrop(file);
+                              e.currentTarget.value = "";
+                            }} />
                           </div>
+                          <div className="flex-1 min-w-0 space-y-3">
+                            <input
+                              placeholder="Or paste cover image URL here..."
+                              className="w-full px-5 py-4 rounded-2xl border bg-background text-sm focus:ring-2 focus:ring-primary/20 outline-none"
+                              value={productData.coverImage}
+                              onChange={e => setProductData(prev => ({ ...prev, coverImage: e.target.value }))}
+                            />
+                            <p className="text-[10px] font-bold text-muted-foreground">QUICK PRESETS:</p>
+                            <div className="flex flex-wrap gap-3">
+                              {[
+                                { name: "Kanchipuram", path: "/images/products/kanchi.png" },
+                                { name: "Banarasi", path: "/images/products/banarasi.png" },
+                              ].map(preset => (
+                                <button
+                                  key={preset.path}
+                                  type="button"
+                                  onClick={() => setProductData(prev => ({ ...prev, coverImage: preset.path }))}
+                                  className={`w-16 h-16 rounded-xl overflow-hidden border-2 transition-all hover:scale-105 ${productData.coverImage === preset.path ? 'border-primary shadow-md' : 'border-transparent opacity-60 hover:opacity-100'}`}
+                                >
+                                  <img src={preset.path} className="w-full h-full object-cover" alt={preset.name} />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="sm:hidden rounded-2xl border bg-secondary/20 p-3 space-y-3">
+                          {productData.coverImage ? (
+                            <img
+                              src={resolveImageUrl(productData.coverImage)}
+                              alt="Current cover image"
+                              className="w-full max-h-64 object-contain rounded-xl bg-background"
+                            />
+                          ) : (
+                            <div className="py-6 text-center text-sm text-muted-foreground">No cover image selected yet.</div>
+                          )}
+                          <p className="text-xs text-muted-foreground">
+                            Cover image uploads and changes are laptop-only. You can edit product details, colour, price and stock on this phone. Finish image selection from a laptop before publishing a new product.
+                          </p>
                         </div>
                       </div>
                     </div>
 
                     {/* ─── PRODUCT GALLERY (Multiple Images with Scroll) ─── */}
                     <div className="space-y-4">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                           <Images size={16} /> Product Gallery
                           {productData.galleryImages.length > 0 && (
@@ -1226,7 +1254,7 @@ const Admin = () => {
                         <button 
                           type="button"
                           onClick={() => document.getElementById('bulk-gallery-upload')?.click()}
-                          className="text-xs font-bold text-primary flex items-center gap-1.5 hover:underline bg-primary/5 px-4 py-2 rounded-xl transition-all hover:bg-primary/10"
+                          className="hidden sm:flex text-xs font-bold text-primary items-center gap-1.5 hover:underline bg-primary/5 px-4 py-2 rounded-xl transition-all hover:bg-primary/10"
                         >
                           <Plus size={14} /> Upload Multiple
                         </button>
@@ -1245,10 +1273,13 @@ const Admin = () => {
                       <p className="text-[11px] text-muted-foreground -mt-2">
                         Add 2 or more angles, close-ups, or styling shots. Customers can scroll through these on the product page.
                       </p>
+                      <p className="sm:hidden text-xs text-muted-foreground rounded-xl border bg-secondary/20 p-3">
+                        Gallery uploads are available from a laptop. Existing gallery images can still be viewed here.
+                      </p>
 
                       {/* Gallery Drag Zone + Scroll Carousel */}
                       <div 
-                        className="relative bg-secondary/10 rounded-[2rem] p-6 border-2 border-dashed border-muted hover:border-primary/30 transition-all"
+                        className="relative bg-secondary/10 rounded-2xl sm:rounded-[2rem] p-3 sm:p-6 border-2 border-dashed border-muted hover:border-primary/30 transition-all"
                         onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('border-primary/50', 'bg-primary/5'); }}
                         onDragLeave={(e) => { e.currentTarget.classList.remove('border-primary/50', 'bg-primary/5'); }}
                         onDrop={(e) => {
@@ -1306,7 +1337,7 @@ const Admin = () => {
 
                               {/* Add More Slot */}
                               <div 
-                                className="flex-shrink-0 w-48 aspect-square rounded-2xl border-2 border-dashed border-muted flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
+                                className="hidden sm:flex flex-shrink-0 w-48 aspect-square rounded-2xl border-2 border-dashed border-muted flex-col items-center justify-center gap-2 cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
                                 onClick={() => document.getElementById('bulk-gallery-upload')?.click()}
                               >
                                 <Plus size={24} className="text-muted-foreground" />
@@ -1315,8 +1346,8 @@ const Admin = () => {
                             </div>
                           </div>
                         ) : (
-                          <div 
-                            className="flex flex-col items-center justify-center py-12 cursor-pointer"
+                          <div
+                            className="hidden sm:flex flex-col items-center justify-center py-12 cursor-pointer"
                             onClick={() => document.getElementById('bulk-gallery-upload')?.click()}
                           >
                             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
@@ -1325,6 +1356,9 @@ const Admin = () => {
                             <p className="font-bold text-sm mb-1">Drag multiple images here</p>
                             <p className="text-[11px] text-muted-foreground">or click to select files from your device</p>
                             <p className="text-[9px] text-muted-foreground mt-2">Supports bulk upload — select 2+ images at once</p>
+                          </div>
+                          <div className="sm:hidden text-center py-8 text-sm text-muted-foreground">
+                            Gallery image uploads must be completed from a laptop.
                           </div>
                         )}
                       </div>
@@ -1344,9 +1378,9 @@ const Admin = () => {
 
               {activeTab === "manage-products" && (
                 <div>
-                  <div className="flex items-center justify-between mb-12">
-                    <h3 className="text-3xl font-display font-bold">Product Inventory</h3>
-                    <div className="relative w-72">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-12">
+                    <h3 className="text-2xl sm:text-3xl font-display font-bold">Product Inventory</h3>
+                    <div className="relative w-full sm:w-72">
                       <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                       <input
                         ref={inventorySearchRef}
@@ -1363,10 +1397,10 @@ const Admin = () => {
                       <motion.div 
                         layout
                         key={product.id} 
-                        className="group flex items-center justify-between p-5 border rounded-3xl bg-background hover:shadow-xl hover:border-primary/20 transition-all duration-300"
+                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 sm:p-5 border rounded-2xl sm:rounded-3xl bg-background hover:shadow-xl hover:border-primary/20 transition-all duration-300"
                       >
-                        <div className="flex items-center gap-6">
-                          <div className="w-20 h-20 bg-muted rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-500">
+                        <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 bg-muted rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-500">
                             <img 
                               src={resolveImageUrl(product.image) || '/placeholder.svg'} 
                               alt={product.name} 
@@ -1376,8 +1410,8 @@ const Admin = () => {
                               }}
                             />
                           </div>
-                          <div>
-                            <p className="font-bold text-lg">{product.name}</p>
+                          <div className="min-w-0">
+                            <p className="font-bold text-base sm:text-lg break-words">{product.name}</p>
                             <div className="flex items-center gap-2 mt-1 flex-wrap">
                               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary uppercase">Product ID: {product.productCode || `PM-${product.id}`}</span>
                               <span className="text-xs font-medium text-primary">₹{product.price}</span>
@@ -1398,7 +1432,7 @@ const Admin = () => {
                             </div>
                           </div>
                         </div>
-                        <div className="flex gap-3">
+                        <div className="flex justify-end sm:justify-start gap-3 w-full sm:w-auto">
                           <button 
                             className="w-11 h-11 flex items-center justify-center rounded-2xl bg-secondary/50 hover:bg-primary hover:text-primary-foreground transition-all"
                             onClick={() => handleEditClick(product)}
@@ -1503,7 +1537,7 @@ const Admin = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {categoriesData?.map((cat: any) => (
-                      <div key={cat.id} className="flex items-center justify-between p-5 border rounded-[2rem] bg-background hover:shadow-lg transition-all group">
+                      <div key={cat.id} className="flex items-center justify-between gap-3 p-3 sm:p-5 border rounded-2xl sm:rounded-[2rem] bg-background hover:shadow-lg transition-all group">
                         <div className="flex items-center gap-5">
                           <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-500 bg-muted flex items-center justify-center">
                             <img 
@@ -1545,7 +1579,7 @@ const Admin = () => {
               )}
 
               {activeTab === "orders" && (
-                <div className="bg-card border p-8 rounded-[2.5rem] shadow-sm space-y-6">
+                <div className="bg-card border p-3 sm:p-5 lg:p-8 rounded-2xl sm:rounded-[2.5rem] shadow-sm space-y-6">
                   <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
                     <div>
                       <h3 className="font-display text-2xl font-bold">Order Fulfilment</h3>
@@ -1748,10 +1782,10 @@ const Admin = () => {
               )}
 
               {activeTab === "users" && (
-                <div className="bg-card border p-8 rounded-[2.5rem] shadow-sm space-y-6">
-                  <div className="flex justify-between items-center mb-4">
-                    <div>
-                      <div className="flex items-center gap-3">
+                <div className="bg-card border p-3 sm:p-5 lg:p-8 rounded-2xl sm:rounded-[2.5rem] shadow-sm space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-3">
                         <h3 className="font-display text-2xl font-bold">Customer Directory</h3>
                         {currentUser?.role === 'MINOR_ADMIN' && (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 border border-amber-500/25">
@@ -1766,8 +1800,8 @@ const Admin = () => {
                         }
                       </p>
                     </div>
-                    <div className="flex gap-2">
-                      <div className="relative">
+                    <div className="flex gap-2 w-full sm:w-auto">
+                      <div className="relative w-full sm:w-auto">
                         <Search className="absolute left-3 top-2.5 text-muted-foreground" size={16} />
                         <input
                           type="text"
@@ -1870,7 +1904,7 @@ const Admin = () => {
               )}
 
               {activeTab === "admin-management" && currentUser?.role === "ADMIN" && (
-                <div className="bg-card border p-8 rounded-[2.5rem] shadow-sm space-y-6">
+                <div className="bg-card border p-3 sm:p-5 lg:p-8 rounded-2xl sm:rounded-[2.5rem] shadow-sm space-y-6">
                   <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-4">
                     <div>
                       <h3 className="font-display text-2xl font-bold">Administrator Management</h3>
@@ -1991,7 +2025,7 @@ const Admin = () => {
                   </div>
 
                   {/* Coupons Section */}
-                  <div className="bg-card border p-8 rounded-[2.5rem] shadow-sm space-y-6">
+                  <div className="bg-card border p-3 sm:p-5 lg:p-8 rounded-2xl sm:rounded-[2.5rem] shadow-sm space-y-6">
                     <div className="flex justify-between items-center">
                       <div>
                         <h4 className="font-display text-xl font-bold">Dynamic Promo Coupons</h4>
@@ -2077,8 +2111,8 @@ const Admin = () => {
                   </div>
 
                   {/* Pop Offers Section */}
-                  <div className="bg-card border p-8 rounded-[2.5rem] shadow-sm space-y-6">
-                    <div className="flex justify-between items-center">
+                  <div className="bg-card border p-3 sm:p-5 lg:p-8 rounded-2xl sm:rounded-[2.5rem] shadow-sm space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
                       <div>
                         <h4 className="font-display text-xl font-bold">Pop-Up Storefront Offers</h4>
                         <p className="text-sm text-muted-foreground">Manage pop-up banner campaigns loaded on the storefront home page</p>
