@@ -910,8 +910,8 @@ const Admin = () => {
             >
               {activeTab === "dashboard" && (
                 <div className="space-y-8">
-                  <div className="flex justify-between items-center">
-                    <h3 className="text-3xl font-display font-bold">Admin Insights</h3>
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                    <h3 className="text-2xl sm:text-3xl font-display font-bold">Admin Insights</h3>
                     <div className="flex gap-2">
                       <div className="bg-secondary px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2">
                         <Clock size={14} /> Last updated: Just now
@@ -1346,20 +1346,22 @@ const Admin = () => {
                             </div>
                           </div>
                         ) : (
-                          <div
-                            className="hidden sm:flex flex-col items-center justify-center py-12 cursor-pointer"
-                            onClick={() => document.getElementById('bulk-gallery-upload')?.click()}
-                          >
-                            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
-                              <Images size={28} />
+                          <>
+                            <div
+                              className="hidden sm:flex flex-col items-center justify-center py-12 cursor-pointer"
+                              onClick={() => document.getElementById('bulk-gallery-upload')?.click()}
+                            >
+                              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
+                                <Images size={28} />
+                              </div>
+                              <p className="font-bold text-sm mb-1">Drag multiple images here</p>
+                              <p className="text-[11px] text-muted-foreground">or click to select files from your device</p>
+                              <p className="text-[9px] text-muted-foreground mt-2">Supports bulk upload — select 2+ images at once</p>
                             </div>
-                            <p className="font-bold text-sm mb-1">Drag multiple images here</p>
-                            <p className="text-[11px] text-muted-foreground">or click to select files from your device</p>
-                            <p className="text-[9px] text-muted-foreground mt-2">Supports bulk upload — select 2+ images at once</p>
-                          </div>
-                          <div className="sm:hidden text-center py-8 text-sm text-muted-foreground">
-                            Gallery image uploads must be completed from a laptop.
-                          </div>
+                            <div className="sm:hidden text-center py-8 text-sm text-muted-foreground">
+                              Gallery image uploads must be completed from a laptop.
+                            </div>
+                          </>
                         )}
                       </div>
                     </div>
