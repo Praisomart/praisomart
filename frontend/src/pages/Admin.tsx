@@ -111,7 +111,7 @@ const ImageInputSelector = ({
 
   return (
     <div className="space-y-2">
-      <div className="hidden sm:flex justify-between items-center mb-1">
+      <div className="hidden lg:flex justify-between items-center mb-1">
         <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {label}
         </label>
@@ -133,7 +133,7 @@ const ImageInputSelector = ({
         </div>
       </div>
 
-      <div className="hidden sm:block">
+      <div className="hidden lg:block">
       {mode === "url" ? (
         <div className="space-y-2">
           <input
@@ -195,7 +195,7 @@ const ImageInputSelector = ({
         </div>
       )}
       </div>
-      <div className="sm:hidden rounded-xl border bg-secondary/20 p-3 space-y-2">
+      <div className="lg:hidden rounded-xl border bg-secondary/20 p-3 space-y-2">
         {value ? (
           <img src={resolveImageUrl(value)} alt={label + " preview"} className="w-full max-h-40 object-contain rounded-lg bg-background" />
         ) : (
@@ -1155,7 +1155,7 @@ const Admin = () => {
                         This is the main hero image shown on cards & listings. Only one cover image per product.
                       </p>
                       <div className="space-y-3">
-                        <div className="hidden sm:flex gap-6 items-start">
+                        <div className="hidden lg:flex gap-6 items-start">
                           <div
                             className={`w-56 shrink-0 aspect-[3/4] rounded-3xl border-2 border-dashed flex flex-col items-center justify-center relative overflow-hidden transition-all cursor-pointer group ${productData.coverImage ? 'border-solid border-primary' : 'border-muted hover:border-primary/50 bg-secondary/10'}`}
                             onDragOver={(e) => e.preventDefault()}
@@ -1225,7 +1225,7 @@ const Admin = () => {
                           </div>
                         </div>
 
-                        <div className="sm:hidden rounded-2xl border bg-secondary/20 p-3 space-y-3">
+                        <div className="lg:hidden rounded-2xl border bg-secondary/20 p-3 space-y-3">
                           {productData.coverImage ? (
                             <img
                               src={resolveImageUrl(productData.coverImage)}
@@ -1254,7 +1254,7 @@ const Admin = () => {
                         <button 
                           type="button"
                           onClick={() => document.getElementById('bulk-gallery-upload')?.click()}
-                          className="hidden sm:flex text-xs font-bold text-primary items-center gap-1.5 hover:underline bg-primary/5 px-4 py-2 rounded-xl transition-all hover:bg-primary/10"
+                          className="hidden lg:flex text-xs font-bold text-primary items-center gap-1.5 hover:underline bg-primary/5 px-4 py-2 rounded-xl transition-all hover:bg-primary/10"
                         >
                           <Plus size={14} /> Upload Multiple
                         </button>
@@ -1273,7 +1273,7 @@ const Admin = () => {
                       <p className="text-[11px] text-muted-foreground -mt-2">
                         Add 2 or more angles, close-ups, or styling shots. Customers can scroll through these on the product page.
                       </p>
-                      <p className="sm:hidden text-xs text-muted-foreground rounded-xl border bg-secondary/20 p-3">
+                      <p className="lg:hidden text-xs text-muted-foreground rounded-xl border bg-secondary/20 p-3">
                         Gallery uploads are available from a laptop. Existing gallery images can still be viewed here.
                       </p>
 
@@ -1337,7 +1337,7 @@ const Admin = () => {
 
                               {/* Add More Slot */}
                               <div 
-                                className="hidden sm:flex flex-shrink-0 w-48 aspect-square rounded-2xl border-2 border-dashed border-muted flex-col items-center justify-center gap-2 cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
+                                className="hidden lg:flex flex-shrink-0 w-48 aspect-square rounded-2xl border-2 border-dashed border-muted flex-col items-center justify-center gap-2 cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
                                 onClick={() => document.getElementById('bulk-gallery-upload')?.click()}
                               >
                                 <Plus size={24} className="text-muted-foreground" />
@@ -1348,7 +1348,7 @@ const Admin = () => {
                         ) : (
                           <>
                             <div
-                              className="hidden sm:flex flex-col items-center justify-center py-12 cursor-pointer"
+                              className="hidden lg:flex flex-col items-center justify-center py-12 cursor-pointer"
                               onClick={() => document.getElementById('bulk-gallery-upload')?.click()}
                             >
                               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
@@ -1358,7 +1358,7 @@ const Admin = () => {
                               <p className="text-[11px] text-muted-foreground">or click to select files from your device</p>
                               <p className="text-[9px] text-muted-foreground mt-2">Supports bulk upload — select 2+ images at once</p>
                             </div>
-                            <div className="sm:hidden text-center py-8 text-sm text-muted-foreground">
+                            <div className="lg:hidden text-center py-8 text-sm text-muted-foreground">
                               Gallery image uploads must be completed from a laptop.
                             </div>
                           </>
