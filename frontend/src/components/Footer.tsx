@@ -139,6 +139,18 @@ const Footer = () => {
           <p className="text-sm text-primary-foreground/40">
             © 2025 Praiso Mart. All rights reserved.
           </p>
+          <p className="mt-2 text-xs text-primary-foreground/45">
+            Developed by{" "}
+            <a
+              href="https://www.creinx.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit the Creinx website (opens in a new tab)"
+              className="font-semibold text-primary-foreground/65 underline-offset-4 transition-colors hover:text-gold hover:underline"
+            >
+              Creinx
+            </a>
+          </p>
         </motion.div>
       </div>
     </footer>
